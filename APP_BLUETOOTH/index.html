@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d0f12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>DVN PRISMA | Multi-FX Bluetooth Studio</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --card-bg: #14171d;
+      --card-border: #232834;
+      --primary: #00f0ff;
+      --primary-glow: rgba(0, 240, 255, 0.35);
+      --accent: #ff2d55;
+      --accent-glow: rgba(255, 45, 85, 0.35);
+      --success: #00ff88;
+      --warning: #ffb700;
+      --text: #e8ecf4;
+      --text-muted: #8b95a5;
+      --gold: #ffbe3b;
+      --purple: #bf5af2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: 30px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #181c24 0%, #111419 100%);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px var(--primary-glow);
+      font-weight: 900;
+      font-size: 18px;
+      color: #000;
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #fff, #8b95a5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text span {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e232e;
+      border: 1px solid var(--card-border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff453a;
+      box-shadow: 0 0 8px rgba(255, 69, 58, 0.6);
+      transition: all 0.3s ease;
+    }
+
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.15); }
+    }
+
+    .btn-connect {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-connect:hover {
+      background: linear-gradient(135deg, #334155, #1e293b);
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .btn-connect.active {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: var(--success);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.4);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    /* Grid for Visualizer + Tuner */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 850px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Oscilloscope Canvas */
+    .scope-wrap {
+      position: relative;
+      background: #090b0e;
+      border: 1px solid #1a1e27;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 180px;
+    }
+
+    canvas#scopeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .vu-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .vu-bar {
+      flex: 1;
+      height: 8px;
+      background: #11141a;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .vu-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00ff88 60%, #ffbe3b 85%, #ff2d55 100%);
+      transition: width 0.08s ease-out;
+      border-radius: 4px;
+    }
+
+    /* Tuner Widget */
+    .tuner-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #090b0e;
+      border: 1px solid #1a1e27;
+      border-radius: 10px;
+      padding: 14px 10px;
+      min-height: 180px;
+    }
+
+    .tuner-note-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 3px solid #232834;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .tuner-note-ring.in-tune {
+      border-color: var(--success);
+      box-shadow: 0 0 25px rgba(0, 255, 136, 0.45);
+      background: rgba(0, 255, 136, 0.08);
+    }
+
+    .tuner-note-ring.sharp {
+      border-color: #ff3b30;
+      box-shadow: 0 0 15px rgba(255, 59, 48, 0.3);
+    }
+
+    .tuner-note-ring.flat {
+      border-color: #ff9500;
+      box-shadow: 0 0 15px rgba(255, 149, 0, 0.3);
+    }
+
+    .tuner-note-letter {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    .tuner-octave {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tuner-cents-gauge {
+      width: 100%;
+      max-width: 260px;
+      height: 24px;
+      position: relative;
+      background: #14171d;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .tuner-center-mark {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--success);
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .tuner-needle {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      width: 8px;
+      border-radius: 4px;
+      background: #fff;
+      transform: translateX(-50%);
+      transition: left 0.1s ease-out;
+      z-index: 3;
+    }
+
+    .tuner-info {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      gap: 16px;
+    }
+
+    /* Knobs Section */
+    .knobs-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .knob-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #0f1217;
+      border: 1px solid #1c212b;
+      border-radius: 12px;
+      padding: 16px 12px;
+      position: relative;
+    }
+
+    .knob-label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .knob-circle-wrap {
+      width: 100px;
+      height: 100px;
+      position: relative;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .knob-circle-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .knob-track {
+      fill: none;
+      stroke: #1e2430;
+      stroke-width: 8;
+    }
+
+    .knob-fill {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 251.2;
+      stroke-dashoffset: 251.2;
+      transition: stroke-dashoffset 0.08s ease-out;
+    }
+
+    .knob-gain .knob-fill { stroke: #ff3b30; }
+    .knob-tone .knob-fill { stroke: var(--gold); }
+    .knob-level .knob-fill { stroke: var(--primary); }
+
+    .knob-cap {
+      position: absolute;
+      inset: 12px;
+      background: radial-gradient(circle at 35% 35%, #2a313d, #14171d 75%);
+      border-radius: 50%;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.1), 0 4px 10px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #323a48;
+    }
+
+    .knob-indicator {
+      position: absolute;
+      width: 3px;
+      height: 14px;
+      background: #fff;
+      top: 6px;
+      border-radius: 2px;
+      transform-origin: center 38px;
+      box-shadow: 0 0 6px rgba(255,255,255,0.8);
+    }
+
+    .knob-val-badge {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #181d26;
+      border: 1px solid var(--card-border);
+      color: #fff;
+    }
+
+    .slider-fallback {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Effects and Presets Section */
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin: 8px 0 4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .effects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .effect-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .effect-card:hover {
+      border-color: #3e4758;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+
+    .effect-card:active {
+      transform: scale(0.97);
+    }
+
+    .effect-card.active {
+      background: linear-gradient(135deg, #1c222e, #131720);
+      border-color: var(--active-color, var(--primary));
+      box-shadow: 0 0 16px var(--active-glow, var(--primary-glow));
+    }
+
+    .effect-card.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--active-color, var(--primary));
+      box-shadow: 0 0 10px var(--active-color, var(--primary));
+    }
+
+    .effect-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      align-self: flex-start;
+      background: #1b202a;
+      color: var(--text-muted);
+    }
+
+    .effect-card.active .effect-tag {
+      background: var(--active-color, var(--primary));
+      color: #000;
+    }
+
+    .effect-name {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .effect-chain-desc {
+      font-size: 10px;
+      font-family: monospace;
+      color: var(--text-muted);
+    }
+
+    .effect-card.active .effect-chain-desc {
+      color: #cbd5e1;
+    }
+
+    /* Master Quick Controls */
+    .master-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .action-btn {
+      background: #11141a;
+      border: 1px solid #232834;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      background: #1a1f29;
+      border-color: #3b4455;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.active-red {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      border-color: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    }
+
+    .action-btn.active-green {
+      background: linear-gradient(135deg, #064e3b, #047857);
+      border-color: #10b981;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .action-btn.active-blue {
+      background: linear-gradient(135deg, #0c4a6e, #0284c7);
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    }
+
+    .action-btn.active-purple {
+      background: linear-gradient(135deg, #581c87, #7e22ce);
+      border-color: #c084fc;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(192, 132, 252, 0.4);
+    }
+
+    .btn-subtitle {
+      font-size: 9px;
+      font-weight: 600;
+      opacity: 0.75;
+      text-transform: uppercase;
+    }
+
+    /* Modal for Connection */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(5px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #14171d;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .conn-option-btn {
+      background: #0f1217;
+      border: 1px solid #232834;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .conn-option-btn:hover {
+      background: #1c212c;
+      border-color: var(--primary);
+    }
+
+    .conn-icon {
+      font-size: 24px;
+      width: 44px;
+      height: 44px;
+      background: #181d26;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .conn-details strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .conn-details span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ip-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .ip-input {
+      flex: 1;
+      background: #090b0e;
+      border: 1px solid #232834;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    .ip-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-submit-ip {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">📶</div>
+      <div class="brand-text">
+        <h1>DVN PRISMA</h1>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="headerModeDesc">WI-FI DT-06 STUDIO</span>
+          <span style="background:#00f0ff; color:#000; font-size:11px; font-weight:900; padding:2px 8px; border-radius:4px; box-shadow:0 0 10px rgba(0,240,255,0.8);">v4.0 WI-FI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="status-badge">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Desconectado</span>
+      </div>
+      <button class="btn-connect" id="btnOpenConnect">
+        <span>⚡ Conectar</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Top Grid: Oscilloscope + Tuner -->
+    <div class="top-grid">
+      <!-- Oscilloscope -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" style="display: flex; align-items: center; gap: 10px;">
+            <span>〰️ OSCILOSCOPIO EN VIVO</span>
+            <button id="btnToggleMic" style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #38bdf8; color: #38bdf8; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s;">
+              <span>🎙️ Capturar Mic/Guitarra</span>
+            </button>
+          </div>
+          <div class="vu-bar-wrap">
+            <span>NIVEL</span>
+            <div class="vu-bar">
+              <div class="vu-fill" id="vuFill"></div>
+            </div>
+            <span id="peakDbText">-inf dB</span>
+          </div>
+        </div>
+
+        <div class="scope-wrap">
+          <canvas id="scopeCanvas" width="600" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- Chromatic Tuner -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🎯 AFINADOR CROMÁTICO DIGITAL</span>
+          </div>
+          <span style="font-size: 11px; color: var(--text-muted);" id="tunerStatusText">Silencio</span>
+        </div>
+
+        <div class="tuner-card">
+          <div class="tuner-note-ring" id="tunerRing">
+            <div class="tuner-note-letter" id="tunerNote">--</div>
+            <div class="tuner-octave" id="tunerOctave"></div>
+          </div>
+
+          <div class="tuner-cents-gauge">
+            <div class="tuner-center-mark"></div>
+            <div class="tuner-needle" id="tunerNeedle" style="left: 50%;"></div>
+          </div>
+
+          <div class="tuner-info">
+            <span id="tunerCents">0.0 Cents</span>
+            <span id="tunerFreq">0.0 Hz</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Knobs Section: GAIN, TONE, LEVEL -->
+    <div class="knobs-panel">
+      <!-- GAIN -->
+      <div class="knob-box knob-gain">
+        <span class="knob-label">🔥 GANANCIA</span>
+        <div class="knob-circle-wrap" id="knobWrapGain">
+          <svg viewBox="0 0 100 100">
+            <circle class="knob-track" cx="50" cy="50" r="40"></circle>
+            <circle class="knob-fill" id="knobFillGain" cx="50" cy="50" r="40"></circle>
+          </svg>
+          <div class="knob-cap">
+            <div class="knob-indicator" id="knobIndGain"></div>
+          </div>
+        </div>
+        <div class="knob-val-badge" id="valGain">50%</div>
+        <input type="range" class="slider-fallback" id="sliderGain" min="0" max="100" value="50">
+      </div>
+
+      <!-- TONE -->
+      <div class="knob-box knob-tone">
+        <span class="knob-label">✨ TONO</span>
+        <div class="knob-circle-wrap" id="knobWrapTone">
+          <svg viewBox="0 0 100 100">
+            <circle class="knob-track" cx="50" cy="50" r="40"></circle>
+            <circle class="knob-fill" id="knobFillTone" cx="50" cy="50" r="40"></circle>
+          </svg>
+          <div class="knob-cap">
+            <div class="knob-indicator" id="knobIndTone"></div>
+          </div>
+        </div>
+        <div class="knob-val-badge" id="valTone">65%</div>
+        <input type="range" class="slider-fallback" id="sliderTone" min="0" max="100" value="65">
+      </div>
+
+      <!-- LEVEL -->
+      <div class="knob-box knob-level">
+        <span class="knob-label">🔊 VOLUMEN</span>
+        <div class="knob-circle-wrap" id="knobWrapLevel">
+          <svg viewBox="0 0 100 100">
+            <circle class="knob-track" cx="50" cy="50" r="40"></circle>
+            <circle class="knob-fill" id="knobFillLevel" cx="50" cy="50" r="40"></circle>
+          </svg>
+          <div class="knob-cap">
+            <div class="knob-indicator" id="knobIndLevel"></div>
+          </div>
+        </div>
+        <div class="knob-val-badge" id="valLevel">85%</div>
+        <input type="range" class="slider-fallback" id="sliderLevel" min="0" max="100" value="85">
+      </div>
+    </div>
+
+    <!-- Master Quick Controls -->
+    <div class="master-bar">
+      <button class="action-btn" id="btnBypass">
+        <span>🔘 TRUE BYPASS</span>
+        <span class="btn-subtitle" id="bypassSub">Pedal Activo</span>
+      </button>
+
+      <button class="action-btn" id="btnTuner">
+        <span>🎵 AFINADOR</span>
+        <span class="btn-subtitle" id="tunerSub">Silencio en Vivo</span>
+      </button>
+
+      <button class="action-btn" id="btnNoiseGate">
+        <span>🛡️ NOISE GATE</span>
+        <span class="btn-subtitle" id="gateSub">Transparente</span>
+      </button>
+
+      <button class="action-btn" id="btnExpPedal">
+        <span>👟 EXPRESIÓN MPU</span>
+        <span class="btn-subtitle" id="expSub">Volumen Balancín</span>
+      </button>
+
+      <button class="action-btn" id="btnPrev">
+        <span>⬅️ PREV</span>
+        <span class="btn-subtitle">Efecto Anterior</span>
+      </button>
+
+      <button class="action-btn" id="btnNext">
+        <span>NEXT ➡️</span>
+        <span class="btn-subtitle">Siguiente Efecto</span>
+      </button>
+    </div>
+
+    <!-- Stompboxes Section -->
+    <div class="section-title">
+      <span>🎛️ PEDALES INDIVIDUALES (STOMPBOXES)</span>
+    </div>
+    <div class="effects-grid" id="stompboxGrid"></div>
+
+    <!-- Multi-FX Presets Section -->
+    <div class="section-title">
+      <span>🌌 CADENAS DE EFECTOS / PRESETS MULTI-FX</span>
+    </div>
+    <div class="effects-grid" id="presetGrid"></div>
+
+  </div>
+
+  <!-- Modal Connection Dialog -->
+  <div class="modal-backdrop" id="modalConnect">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Conectar al Pedal PRISMA (Wi-Fi DT-06)</h3>
+        <button class="modal-close" id="btnCloseModal">✕</button>
+      </div>
+
+      <!-- Option 1: Wi-Fi DT-06 (Recomendada) -->
+      <div class="conn-option-btn" style="flex-direction: column; align-items: stretch; cursor: default; border-color: var(--primary);">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div class="conn-icon" style="font-size: 24px;">📶</div>
+          <div class="conn-details">
+            <strong style="color: var(--primary);">Wi-Fi DT-06 / Red Local (Recomendado)</strong>
+            <span>Conéctate a la red Wi-Fi <b>Doit_WiFi_xxxx</b> en tu PC o celular</span>
+          </div>
+        </div>
+        <div class="ip-input-row" style="margin-top: 10px;">
+          <input type="text" class="ip-input" id="ipServerInput" placeholder="ws://127.0.0.1:5001">
+          <button class="btn-submit-ip" id="btnConnectWs">Conectar</button>
+        </div>
+      </div>
+
+      <!-- Option 2: Web Serial API (Cable USB ST-Link) -->
+      <button class="conn-option-btn" id="btnWebSerial">
+        <div class="conn-icon">💻</div>
+        <div class="conn-details">
+          <strong>Cable USB / ST-Link Directo (PC)</strong>
+          <span>Conexión directa por cable en Google Chrome / Microsoft Edge (9600 baud)</span>
+        </div>
+      </button>
+
+      <!-- Option 3: Bluetooth BLE (Opcional) -->
+      <button class="conn-option-btn" id="btnWebBluetooth">
+        <div class="conn-icon">📱</div>
+        <div class="conn-details">
+          <strong>Bluetooth Inalámbrico (Web BLE)</strong>
+          <span>Para módulos Bluetooth Low Energy alternativos</span>
+        </div>
+      </button>
+
+      <!-- Escanear desde el Celular con Cámara -->
+      <div style="text-align: center; background: #0b0d10; border: 1px solid var(--card-border); border-radius: 12px; padding: 12px;">
+        <span style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 6px;">📲 Escanea con la cámara de tu celular:</span>
+        <img id="qrImg" style="width: 120px; height: 120px; border-radius: 8px; margin: 0 auto 6px; display: block; background: #fff; padding: 4px;" alt="Código QR">
+        <span id="qrUrlText" style="font-size: 12px; font-family: monospace; color: var(--primary); font-weight: 700;"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // DEFINICIÓN DE LOS 17 EFECTOS Y PRESETS
+    // ==========================================
+    const EFFECTS = [
+      { id: 0,  type: 'stomp', name: 'CLEAN',       tag: 'CLN', desc: '[ PREAMP ]',         color: '#38bdf8', glow: 'rgba(56,189,248,0.4)' },
+      { id: 1,  type: 'stomp', name: 'OVERDRIVE',   tag: 'OD',  desc: '[ TS-808 ]',         color: '#eab308', glow: 'rgba(234,179,8,0.4)' },
+      { id: 2,  type: 'stomp', name: 'DISTORTION',  tag: 'DST', desc: '[ DS-1/RAT ]',       color: '#ef4444', glow: 'rgba(239,68,68,0.4)' },
+      { id: 3,  type: 'stomp', name: 'FUZZ',        tag: 'FUZ', desc: '[ SILICON ]',        color: '#f97316', glow: 'rgba(249,115,22,0.4)' },
+      { id: 4,  type: 'stomp', name: 'TREMOLO',     tag: 'TRM', desc: '[ VIBRATO ]',        color: '#c084fc', glow: 'rgba(192,132,252,0.4)' },
+      { id: 5,  type: 'stomp', name: 'CHORUS',      tag: 'CHR', desc: '[ ANALOG ]',         color: '#06b6d4', glow: 'rgba(6,182,212,0.4)' },
+      { id: 6,  type: 'stomp', name: 'PHASER',      tag: 'PHS', desc: '[ 4-STAGE ]',        color: '#ec4899', glow: 'rgba(236,72,153,0.4)' },
+      { id: 7,  type: 'stomp', name: 'DELAY',       tag: 'DLY', desc: '[ ECHO TAPE ]',      color: '#14b8a6', glow: 'rgba(20,184,166,0.4)' },
+      { id: 8,  type: 'stomp', name: 'REVERB',      tag: 'REV', desc: '[ SCHROEDER ]',      color: '#8b5cf6', glow: 'rgba(139,92,246,0.4)' },
+
+      { id: 9,  type: 'preset', name: 'LEAD SOLO',    tag: 'SOLO', desc: '[DST + DLY + REV]', color: '#f43f5e', glow: 'rgba(244,63,94,0.4)' },
+      { id: 10, type: 'preset', name: 'DREAM CHOR',   tag: 'DRM',  desc: '[CLN + CHR + REV]', color: '#0ea5e9', glow: 'rgba(14,165,233,0.4)' },
+      { id: 11, type: 'preset', name: 'BLUES CRUNCH', tag: 'BLU',  desc: '[ OD + REVERB ]',   color: '#f59e0b', glow: 'rgba(245,158,11,0.4)' },
+      { id: 12, type: 'preset', name: 'PSYCH FUZZ',   tag: 'PSY',  desc: '[FUZ + PHS + DLY]', color: '#d946ef', glow: 'rgba(217,70,239,0.4)' },
+      { id: 13, type: 'preset', name: 'SURF TREM',    tag: 'SRF',  desc: '[CLN + TRM + REV]', color: '#10b981', glow: 'rgba(16,185,129,0.4)' },
+      { id: 14, type: 'preset', name: 'SPACE ECHO',   tag: 'SPC',  desc: '[OD + CHR + DLY]', color: '#06b6d4', glow: 'rgba(6,182,212,0.4)' },
+      { id: 15, type: 'preset', name: 'HEAVY METAL',  tag: 'MTL',  desc: '[DST + REVERB ]',   color: '#dc2626', glow: 'rgba(220,38,38,0.4)' },
+      { id: 16, type: 'preset', name: 'SHOEGAZE',     tag: 'SHZ',  desc: '[FUZ + CHR + REV]', color: '#a855f7', glow: 'rgba(168,85,247,0.4)' }
+    ];
+
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+    // Estado local de la aplicación
+    let pedalState = {
+      connected: false,
+      activeEffect: 1,
+      bypass: 0,
+      tunerActive: 0,
+      tunerInTune: 0,
+      tunerNoteIdx: 0,
+      tunerCents: 0,
+      tunerHasSignal: false,
+      gain: 0.50,
+      tone: 0.65,
+      level: 0.85,
+      noiseGate: 0,
+      expPedal: 0,
+      roll: 0.0,
+      pitch: 0.0
+    };
+
+    let audioSamples = new Float32Array(256);
+    let serialPort = null;
+    let serialReader = null;
+    let serialWriter = null;
+    let wsSocket = null;
+    let bleDevice = null;
+    let bleCharacteristic = null;
+
+    // Render de las tarjetas de efectos
+    const stompboxGrid = document.getElementById('stompboxGrid');
+    const presetGrid = document.getElementById('presetGrid');
+
+    EFFECTS.forEach(eff => {
+      const card = document.createElement('div');
+      card.className = 'effect-card';
+      card.id = `eff-card-${eff.id}`;
+      card.style.setProperty('--active-color', eff.color);
+      card.style.setProperty('--active-glow', eff.glow);
+
+      card.innerHTML = `
+        <span class="effect-tag">${eff.tag}</span>
+        <div class="effect-name">${eff.name}</div>
+        <div class="effect-chain-desc">${eff.desc}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        selectEffect(eff.id);
+      });
+
+      if (eff.type === 'stomp') {
+        stompboxGrid.appendChild(card);
+      } else {
+        presetGrid.appendChild(card);
+      }
+    });
+
+    // ==========================================
+    // CONTROL DE PERILLAS (GAIN, TONE, LEVEL)
+    // ==========================================
+    function setupKnob(wrapId, fillId, indId, badgeId, sliderId, paramPrefix, onChange) {
+      const wrap = document.getElementById(wrapId);
+      const fill = document.getElementById(fillId);
+      const ind = document.getElementById(indId);
+      const badge = document.getElementById(badgeId);
+      const slider = document.getElementById(sliderId);
+
+      let currentVal = parseInt(slider.value, 10); // 0 a 100
+
+      function updateVisuals(val) {
+        val = Math.max(0, Math.min(100, val));
+        currentVal = val;
+        slider.value = val;
+        badge.textContent = `${val}%`;
+
+        // Arco SVG (radio 40 -> perímetro 251.2)
+        // Cubre 270 grados (75% del círculo -> max 188.4)
+        const offset = 251.2 - ((val / 100) * 188.4);
+        fill.style.strokeDashoffset = offset;
+
+        // Rotación de la aguja: de -135deg a +135deg (270deg span)
+        const deg = -135 + (val * 2.7);
+        ind.style.transform = `rotate(${deg}deg)`;
+      }
+
+      slider.addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        updateVisuals(v);
+        onChange(v / 100);
+      });
+
+      let startY = 0;
+      let startVal = 0;
+      let isDragging = false;
+      let lastMoveSend = 0;
+
+      function onPointerDown(e) {
+        isDragging = true;
+        startY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+        startVal = currentVal;
+        wrap.setPointerCapture?.(e.pointerId);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const y = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+        const diff = (startY - y) * 0.8; // Sensibilidad de arrastre vertical
+        const newVal = Math.max(0, Math.min(100, Math.round(startVal + diff)));
+        if (newVal !== currentVal) {
+          updateVisuals(newVal);
+          const now = performance.now();
+          if (now - lastMoveSend > 60) {
+            lastMoveSend = now;
+            onChange(newVal / 100);
+          }
+        }
+      }
+
+      function onPointerUp(e) {
+        if (isDragging) {
+          onChange(currentVal / 100);
+        }
+        isDragging = false;
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+      }
+
+      wrap.addEventListener('pointerdown', onPointerDown);
+
+      return {
+        setVal: (normVal) => {
+          updateVisuals(Math.round(normVal * 100));
+        }
+      };
+    }
+
+    // Throttled sender para perillas (evita colisiones y saturación de buffer Bluetooth)
+    function createThrottledSender(cmdPrefix) {
+      let timer = null;
+      let pendingVal = null;
+      return function(valNorm) {
+        pendingVal = valNorm;
+        if (!timer) {
+          timer = setTimeout(() => {
+            if (pendingVal !== null) {
+              const intVal = Math.round(pendingVal * 100);
+              sendCommand(`${cmdPrefix}:${intVal}\r\n`);
+              pendingVal = null;
+            }
+            timer = null;
+          }, 70);
+        }
+      };
+    }
+
+    const sendGainThrottled = createThrottledSender('G');
+    const sendToneThrottled = createThrottledSender('T');
+    const sendLevelThrottled = createThrottledSender('L');
+
+    const knobGain = setupKnob('knobWrapGain', 'knobFillGain', 'knobIndGain', 'valGain', 'sliderGain', 'G', sendGainThrottled);
+    const knobTone = setupKnob('knobWrapTone', 'knobFillTone', 'knobIndTone', 'valTone', 'sliderTone', 'T', sendToneThrottled);
+    const knobLevel = setupKnob('knobWrapLevel', 'knobFillLevel', 'knobIndLevel', 'valLevel', 'sliderLevel', 'L', sendLevelThrottled);
+
+    // ==========================================
+    // CAPTURA DE AUDIO REAL (MICRÓFONO / LÍNEA GUITARRA)
+    // ==========================================
+    let audioCtx = null;
+    let analyserNode = null;
+    let micStream = null;
+    let isMicActive = false;
+
+    async function toggleLiveAudio() {
+      const btn = document.getElementById('btnToggleMic');
+      if (isMicActive) {
+        if (micStream) {
+          micStream.getTracks().forEach(track => track.stop());
+          micStream = null;
+        }
+        if (audioCtx) {
+          try { await audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+        }
+        analyserNode = null;
+        isMicActive = false;
+        btn.innerHTML = '<span>🎙️ Capturar Mic/Guitarra</span>';
+        btn.style.borderColor = '#38bdf8';
+        btn.style.color = '#38bdf8';
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            autoGainControl: false,
+            noiseSuppression: false
+          }
+        });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 512;
+        src.connect(analyserNode);
+
+        isMicActive = true;
+        btn.innerHTML = '<span>🔴 Escuchando Guitarra...</span>';
+        btn.style.borderColor = '#ef4444';
+        btn.style.color = '#ef4444';
+      } catch (err) {
+        alert('Permiso de micrófono no otorgado: ' + err.message);
+      }
+    }
+
+    document.getElementById('btnToggleMic').addEventListener('click', toggleLiveAudio);
+
+    // Detección de afinación por autocorrelación rápida en tiempo real
+    function detectGuitarPitch(buf, sampleRate) {
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      if (rms < 0.015) {
+        updateTunerUI(false, 0, 0, 0, false);
+        return;
+      }
+
+      // Rango de guitarra: 70 Hz (Drop D) a 420 Hz (High E)
+      const minPeriod = Math.floor(sampleRate / 420);
+      const maxPeriod = Math.floor(sampleRate / 70);
+      let bestPeriod = 0;
+      let maxCorr = -1;
+
+      for (let p = minPeriod; p <= maxPeriod; p++) {
+        let corr = 0;
+        for (let i = 0; i < buf.length - p; i++) {
+          corr += buf[i] * buf[i + p];
+        }
+        if (corr > maxCorr) {
+          maxCorr = corr;
+          bestPeriod = p;
+        }
+      }
+
+      if (bestPeriod > 0) {
+        const freq = sampleRate / bestPeriod;
+        const midi = 69 + 12 * Math.log2(freq / 440);
+        const roundMidi = Math.round(midi);
+        const noteIdx = ((roundMidi % 12) + 12) % 12;
+        const octave = Math.floor(roundMidi / 12) - 1;
+        const cents = Math.round((midi - roundMidi) * 100);
+        const inTune = Math.abs(cents) <= 5;
+        updateTunerUI(true, noteIdx, octave, cents, inTune);
+        tunerFreq.textContent = `${freq.toFixed(1)} Hz`;
+      }
+    }
+
+    // ==========================================
+    // OSCILOSCOPIO CANVAS
+    // ==========================================
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const scopeCtx = scopeCanvas.getContext('2d');
+    const vuFill = document.getElementById('vuFill');
+    const peakDbText = document.getElementById('peakDbText');
+
+    function drawOscilloscope() {
+      requestAnimationFrame(drawOscilloscope);
+
+      const w = scopeCanvas.width;
+      const h = scopeCanvas.height;
+      scopeCtx.fillStyle = '#090b0e';
+      scopeCtx.fillRect(0, 0, w, h);
+
+      // Líneas de cuadrícula
+      scopeCtx.strokeStyle = '#181d26';
+      scopeCtx.lineWidth = 1;
+
+      scopeCtx.beginPath();
+      for (let x = 0; x < w; x += 50) {
+        scopeCtx.moveTo(x, 0); scopeCtx.lineTo(x, h);
+      }
+      for (let y = 0; y < h; y += 30) {
+        scopeCtx.moveTo(0, y); scopeCtx.lineTo(w, y);
+      }
+      scopeCtx.stroke();
+
+      // Línea central cero
+      scopeCtx.strokeStyle = '#273142';
+      scopeCtx.beginPath();
+      scopeCtx.moveTo(0, h / 2);
+      scopeCtx.lineTo(w, h / 2);
+      scopeCtx.stroke();
+
+      // Muestras de audio: Micrófono real o simulación responsiva
+      if (isMicActive && analyserNode) {
+        analyserNode.getFloatTimeDomainData(audioSamples);
+        detectGuitarPitch(audioSamples, audioCtx.sampleRate);
+      } else {
+        const t = Date.now() * 0.007;
+        const amp = (pedalState.level || 0.85) * 0.22;
+        for (let i = 0; i < 256; i++) {
+          const s1 = Math.sin(t + (i * 0.08));
+          const s2 = Math.cos((t * 1.45) - (i * 0.13));
+          audioSamples[i] = ((s1 * 0.7) + (s2 * 0.3)) * amp;
+        }
+      }
+
+      // Dibujar trazo de audio
+      scopeCtx.lineWidth = 2.2;
+      scopeCtx.strokeStyle = '#00f0ff';
+      scopeCtx.shadowColor = '#00f0ff';
+      scopeCtx.shadowBlur = 8;
+
+      scopeCtx.beginPath();
+      const step = w / 256;
+      let peak = 0;
+
+      for (let i = 0; i < 256; i++) {
+        const sample = audioSamples[i]; // -1.0 a +1.0
+        const absVal = Math.abs(sample);
+        if (absVal > peak) peak = absVal;
+
+        const x = i * step;
+        const y = (h / 2) - (sample * (h * 0.45));
+
+        if (i === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.stroke();
+      scopeCtx.shadowBlur = 0;
+
+      // Actualizar medidor VU
+      const peakPercent = Math.min(100, Math.round(peak * 100));
+      vuFill.style.width = `${peakPercent}%`;
+
+      if (peak > 0.005) {
+        const db = Math.round(20 * Math.log10(peak));
+        peakDbText.textContent = `${db} dB`;
+      } else {
+        peakDbText.textContent = `-inf dB`;
+      }
+    }
+    drawOscilloscope();
+
+    // ==========================================
+    // ACTUALIZACIÓN DEL AFINADOR EN VIVO
+    // ==========================================
+    const tunerRing = document.getElementById('tunerRing');
+    const tunerNote = document.getElementById('tunerNote');
+    const tunerOctave = document.getElementById('tunerOctave');
+    const tunerNeedle = document.getElementById('tunerNeedle');
+    const tunerCents = document.getElementById('tunerCents');
+    const tunerFreq = document.getElementById('tunerFreq');
+    const tunerStatusText = document.getElementById('tunerStatusText');
+
+    function updateTunerUI(hasSignal, noteIdx, octave, cents, inTune) {
+      tunerRing.classList.remove('in-tune', 'sharp', 'flat');
+
+      if (!hasSignal || noteIdx >= 12) {
+        tunerNote.textContent = '--';
+        tunerOctave.textContent = '';
+        tunerCents.textContent = '0.0 Cents';
+        tunerFreq.textContent = '0.0 Hz';
+        tunerNeedle.style.left = '50%';
+        tunerStatusText.textContent = pedalState.tunerActive ? 'Silencio / Esperando cuerda' : 'Inactivo';
+        return;
+      }
+
+      tunerNote.textContent = NOTE_NAMES[noteIdx];
+      tunerOctave.textContent = `Octava ${octave}`;
+      tunerCents.textContent = `${cents > 0 ? '+' : ''}${cents.toFixed(1)} Cents`;
+
+      // Posición de la aguja: -50 cents = 0%, 0 cents = 50%, +50 cents = 100%
+      const clampedCents = Math.max(-50, Math.min(50, cents));
+      const needlePos = 50 + (clampedCents);
+      tunerNeedle.style.left = `${needlePos}%`;
+
+      if (inTune) {
+        tunerRing.classList.add('in-tune');
+        tunerStatusText.textContent = '¡EN TONO EXACTO!';
+      } else if (cents > 3) {
+        tunerRing.classList.add('sharp');
+        tunerStatusText.textContent = 'Alto (Aflojar cuerda)';
+      } else {
+        tunerRing.classList.add('flat');
+        tunerStatusText.textContent = 'Bajo (Apretar cuerda)';
+      }
+    }
+
+    // ==========================================
+    // PROCESAMIENTO DE TELEMETRÍA (529 BYTES)
+    // ==========================================
+    function parseTelemetryPacket(dataView) {
+      if (dataView.byteLength < 529) return;
+
+      // Header 0xA5, 0x5A
+      if (dataView.getUint8(0) !== 0xA5 || dataView.getUint8(1) !== 0x5A) return;
+
+      const flagByte = dataView.getUint8(4);
+      pedalState.bypass = (flagByte & 0x02) ? 1 : 0;
+      pedalState.tunerActive = (flagByte & 0x04) ? 1 : 0;
+      pedalState.tunerInTune = (flagByte & 0x08) ? 1 : 0;
+
+      // Muestras de audio (bytes 5..516: 256 muestras de uint16_t en little endian)
+      for (let i = 0; i < 256; i++) {
+        const raw12 = dataView.getUint16(5 + (i * 2), true);
+        audioSamples[i] = (raw12 - 2048) / 2048.0;
+      }
+
+      // Telemetría extendida (bytes 517..526)
+      const effByte = dataView.getUint8(517);
+      const gainByte = dataView.getUint8(518);
+      const toneByte = dataView.getUint8(519);
+      const levelByte = dataView.getUint8(520);
+      const centsByte = dataView.getInt8(521);
+      const noteByte = dataView.getUint8(522);
+
+      pedalState.activeEffect = effByte;
+      pedalState.gain = gainByte / 255.0;
+      pedalState.tone = toneByte / 255.0;
+      pedalState.level = levelByte / 255.0;
+      pedalState.tunerCents = centsByte;
+      pedalState.tunerHasSignal = (noteByte < 12);
+      pedalState.tunerNoteIdx = noteByte;
+
+      // Actualizar UI
+      updateUI();
+    }
+
+    function updateUI() {
+      // 1. Efecto activo
+      document.querySelectorAll('.effect-card').forEach(c => c.classList.remove('active'));
+      const activeCard = document.getElementById(`eff-card-${pedalState.activeEffect}`);
+      if (activeCard) {
+        activeCard.classList.add('active');
+        const effInfo = EFFECTS.find(e => e.id === pedalState.activeEffect);
+        if (effInfo) {
+          document.getElementById('headerModeDesc').textContent = `${effInfo.name} ${effInfo.desc}`;
+        }
+      }
+
+      // 2. Perillas
+      knobGain.setVal(pedalState.gain);
+      knobTone.setVal(pedalState.tone);
+      knobLevel.setVal(pedalState.level);
+
+      // 3. Botones maestros
+      const btnBypass = document.getElementById('btnBypass');
+      if (pedalState.bypass) {
+        btnBypass.className = 'action-btn active-red';
+        document.getElementById('bypassSub').textContent = 'BYPASSED (Directo)';
+      } else {
+        btnBypass.className = 'action-btn active-green';
+        document.getElementById('bypassSub').textContent = 'ENGAGED (Efecto)';
+      }
+
+      const btnTuner = document.getElementById('btnTuner');
+      if (pedalState.tunerActive) {
+        btnTuner.className = 'action-btn active-blue';
+        document.getElementById('tunerSub').textContent = 'AFINANDO (Mute)';
+      } else {
+        btnTuner.className = 'action-btn';
+        document.getElementById('tunerSub').textContent = 'Silencio en Vivo';
+      }
+
+      // 4. Afinador
+      updateTunerUI(pedalState.tunerHasSignal, pedalState.tunerNoteIdx, 2, pedalState.tunerCents, pedalState.tunerInTune);
+    }
+
+    // ==========================================
+    // ENVÍO DE COMANDOS AL PEDAL (CON COLA BLE ANTI-COLISIÓN)
+    // ==========================================
+    let bleQueue = [];
+    let bleBusy = false;
+
+    async function sendCommand(cmdStr) {
+      console.log('TX:', cmdStr.trim());
+
+      // 1. Vía Web Serial
+      if (serialWriter) {
+        try {
+          const encoder = new TextEncoder();
+          await serialWriter.write(encoder.encode(cmdStr));
+        } catch (err) {}
+      }
+
+      // 2. Vía WebSocket
+      if (wsSocket && wsSocket.readyState === WebSocket.OPEN) {
+        wsSocket.send(cmdStr);
+      }
+
+      // 3. Vía Web Bluetooth BLE (encolar ordenadamente para evitar GATT collisions)
+      if (bleCharacteristic) {
+        bleQueue.push(cmdStr);
+        processBleQueue();
+      }
+    }
+
+    async function processBleQueue() {
+      if (bleBusy || bleQueue.length === 0 || !bleCharacteristic) return;
+      bleBusy = true;
+
+      // Optimización: si se acumulan muchos ajustes de la misma perilla, enviar solo el último
+      if (bleQueue.length > 2 && (bleQueue[0].startsWith('G:') || bleQueue[0].startsWith('T:') || bleQueue[0].startsWith('L:'))) {
+        const lastCmd = bleQueue.pop();
+        bleQueue = [lastCmd];
+      }
+
+      const cmdStr = bleQueue.shift();
+      try {
+        const encoder = new TextEncoder();
+        const bytes = encoder.encode(cmdStr);
+
+        const props = bleCharacteristic.properties || {};
+        if (props.writeWithoutResponse) {
+          await bleCharacteristic.writeValueWithoutResponse(bytes);
+        } else if (props.write) {
+          await bleCharacteristic.writeValueWithResponse(bytes);
+        } else if (typeof bleCharacteristic.writeValue === 'function') {
+          await bleCharacteristic.writeValue(bytes);
+        }
+
+        const st = document.getElementById('statusText');
+        if (st) {
+          st.textContent = `TX: ${cmdStr.trim()}`;
+          setTimeout(() => {
+            if (pedalState.connected && st.textContent.startsWith('TX:')) {
+              st.textContent = `BLE: ${bleDevice ? (bleDevice.name || 'Conectado') : 'Conectado'}`;
+            }
+          }, 400);
+        }
+      } catch (err) {
+        console.warn('Advertencia BLE transmitiendo:', err);
+      } finally {
+        setTimeout(() => {
+          bleBusy = false;
+          processBleQueue();
+        }, 40);
+      }
+    }
+
+    function selectEffect(effId) {
+      sendCommand(`E:${effId}\r\n`);
+      pedalState.activeEffect = effId;
+      pedalState.bypass = 0;
+      updateUI();
+    }
+
+    // Botones de acción
+    document.getElementById('btnBypass').addEventListener('click', () => {
+      sendCommand('B\r\n');
+    });
+
+    document.getElementById('btnTuner').addEventListener('click', () => {
+      sendCommand('U\r\n');
+    });
+
+    document.getElementById('btnNoiseGate').addEventListener('click', () => {
+      pedalState.noiseGate = pedalState.noiseGate ? 0 : 1;
+      sendCommand(`GATE:${pedalState.noiseGate}\r\n`);
+      document.getElementById('btnNoiseGate').className = pedalState.noiseGate ? 'action-btn active-purple' : 'action-btn';
+    });
+
+    document.getElementById('btnExpPedal').addEventListener('click', () => {
+      pedalState.expPedal = pedalState.expPedal ? 0 : 1;
+      sendCommand(`EXP:${pedalState.expPedal}\r\n`);
+      document.getElementById('btnExpPedal').className = pedalState.expPedal ? 'action-btn active-blue' : 'action-btn';
+    });
+
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      sendCommand('P\r\n');
+    });
+
+    document.getElementById('btnNext').addEventListener('click', () => {
+      sendCommand('N\r\n');
+    });
+
+    // ==========================================
+    // CONEXIONES (MODAL & MÉTODOS)
+    // ==========================================
+    const modalConnect = document.getElementById('modalConnect');
+    document.getElementById('btnOpenConnect').addEventListener('click', () => {
+      modalConnect.classList.add('open');
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      modalConnect.classList.remove('open');
+    });
+
+    function setConnected(status, label) {
+      pedalState.connected = status;
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      if (status) {
+        dot.classList.add('connected');
+        text.textContent = label || 'Conectado';
+        modalConnect.classList.remove('open');
+      } else {
+        dot.classList.remove('connected');
+        text.textContent = 'Desconectado';
+      }
+    }
+
+    // 1. Web Serial API (PC Bluetooth COM o Cable USB)
+    document.getElementById('btnWebSerial').addEventListener('click', async () => {
+      if (!('serial' in navigator)) {
+        alert('Web Serial no está soportado en este navegador. Usa Google Chrome o Microsoft Edge en tu PC.');
+        return;
+      }
+      try {
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate: 9600 });
+
+        serialWriter = serialPort.writable.getWriter();
+        setConnected(true, 'Serial / BT (9600)');
+
+        // Bucle de lectura de paquetes
+        readSerialStream();
+      } catch (err) {
+        console.error('Error al conectar Web Serial:', err);
+        alert('No se pudo conectar: ' + err.message);
+      }
+    });
+
+    async function readSerialStream() {
+      const reader = serialPort.readable.getReader();
+      serialReader = reader;
+      let rxBuf = new Uint8Array(2048);
+      let rxLen = 0;
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            // Acumular bytes y buscar paquete de 529 bytes con header 0xA5, 0x5A
+            if (rxLen + value.length < rxBuf.length) {
+              rxBuf.set(value, rxLen);
+              rxLen += value.length;
+
+              while (rxLen >= 529) {
+                // Buscar encabezado 0xA5 0x5A
+                let headIdx = -1;
+                for (let i = 0; i <= rxLen - 529; i++) {
+                  if (rxBuf[i] === 0xA5 && rxBuf[i+1] === 0x5A) {
+                    headIdx = i;
+                    break;
+                  }
+                }
+
+                if (headIdx >= 0) {
+                  const packet = rxBuf.subarray(headIdx, headIdx + 529);
+                  const dv = new DataView(packet.buffer, packet.byteOffset, 529);
+                  parseTelemetryPacket(dv);
+
+                  // Desplazar buffer
+                  const remaining = rxLen - (headIdx + 529);
+                  rxBuf.copyWithin(0, headIdx + 529, rxLen);
+                  rxLen = remaining;
+                } else {
+                  // Descartar bytes corruptos
+                  rxLen = 0;
+                  break;
+                }
+              }
+            } else {
+              rxLen = 0; // Prevenir desborde
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Serial stream cerrado:', e);
+        setConnected(false);
+      }
+    }
+
+    function parseStatusLine(line) {
+      if (!line.startsWith('PRISMA:')) return;
+      const parts = line.substring(7).split(',');
+      for (const p of parts) {
+        const [k, v] = p.split('=');
+        if (!k || v === undefined) continue;
+        const val = parseInt(v, 10);
+        if (k === 'EFF') pedalState.activeEffect = val;
+        else if (k === 'BYP') pedalState.bypass = val;
+        else if (k === 'TUN') pedalState.tunerActive = val;
+        else if (k === 'G') pedalState.gain = val / 100.0;
+        else if (k === 'T') pedalState.tone = val / 100.0;
+        else if (k === 'L') pedalState.level = val / 100.0;
+        else if (k === 'IN_TUNE') pedalState.tunerInTune = val;
+      }
+      updateUI();
+    }
+
+    // 2. Conectar por Web Bluetooth BLE (Directo en Google Chrome en PC o Celular)
+    let bleTextDecoder = new TextDecoder();
+    let bleAccumulator = '';
+
+    document.getElementById('btnWebBluetooth').addEventListener('click', async () => {
+      if (!navigator.bluetooth) {
+        alert('Web Bluetooth no está soportado en este navegador.\nUsa Google Chrome o Microsoft Edge.');
+        return;
+      }
+      try {
+        console.log('Buscando dispositivo Bluetooth...');
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [
+            0xFFE0,
+            '0000ffe0-0000-1000-8000-00805f9b34fb'
+          ]
+        });
+
+        console.log('Conectando a GATT Server...');
+        const server = await device.gatt.connect();
+
+        let service = null;
+        try {
+          service = await server.getPrimaryService(0xFFE0);
+        } catch (e1) {
+          service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+        }
+
+        let char = null;
+        try {
+          char = await service.getCharacteristic(0xFFE1);
+        } catch (e2) {
+          char = await service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+        }
+
+        bleDevice = device;
+        bleCharacteristic = char;
+
+        try {
+          await char.startNotifications();
+          char.addEventListener('characteristicvaluechanged', (e) => {
+            const dv = e.target.value;
+            const textChunk = bleTextDecoder.decode(dv);
+            bleAccumulator += textChunk;
+
+            let nlIdx;
+            while ((nlIdx = bleAccumulator.indexOf('\n')) >= 0) {
+              const line = bleAccumulator.substring(0, nlIdx).trim();
+              bleAccumulator = bleAccumulator.substring(nlIdx + 1);
+              if (line.length > 0) {
+                parseStatusLine(line);
+              }
+            }
+          });
+        } catch (errNotif) {
+          console.warn('Notificaciones BLE no iniciadas:', errNotif);
+        }
+
+        device.addEventListener('gattserverdisconnected', () => {
+          setConnected(false);
+          bleCharacteristic = null;
+          bleDevice = null;
+        });
+
+        setConnected(true, `BLE: ${device.name || 'Conectado'}`);
+        modalConnect.classList.remove('open');
+
+        // Consultar estado inicial
+        sendCommand('?\n');
+      } catch (err) {
+        console.error('Error BLE:', err);
+        alert('No se pudo conectar por Bluetooth: ' + err.message);
+      }
+    });
+
+    // 3. Conectar por WebSocket (Servidor Python para Celular o PC)
+    document.getElementById('btnConnectWs').addEventListener('click', () => {
+      let url = document.getElementById('ipServerInput').value.trim();
+      if (!url) {
+        // Por defecto usar la misma IP de la página si se sirve vía HTTP
+        const host = window.location.hostname || 'localhost';
+        url = `ws://${host}:5001`;
+      }
+      connectWebSocket(url);
+    });
+
+    function connectWebSocket(url) {
+      if (wsSocket) wsSocket.close();
+
+      wsSocket = new WebSocket(url);
+      wsSocket.binaryType = 'arraybuffer';
+
+      wsSocket.onopen = () => {
+        setConnected(true, 'Wi-Fi DT-06');
+      };
+
+      wsSocket.onmessage = (event) => {
+        if (event.data instanceof ArrayBuffer) {
+          const dv = new DataView(event.data);
+          parseTelemetryPacket(dv);
+        } else if (typeof event.data === 'string') {
+          console.log('Mensaje WS:', event.data);
+        }
+      };
+
+      wsSocket.onclose = () => {
+        setConnected(false);
+      };
+
+      wsSocket.onerror = (e) => {
+        console.error('WS Error:', e);
+      };
+    }
+
+    // Auto-conectar vía WebSocket (servidor local en PC o celular)
+    const wsHost = (window.location.hostname && window.location.hostname !== '') ? window.location.hostname : '127.0.0.1';
+    const defaultWs = `ws://${wsHost}:5001`;
+    const ipInput = document.getElementById('ipServerInput');
+    if (ipInput) ipInput.value = defaultWs;
+    setTimeout(() => {
+      connectWebSocket(defaultWs);
+    }, 400);
+
+    if (window.location.protocol.startsWith('http')) {
+      const host = window.location.hostname;
+      const port = window.location.port || '5000';
+      const mobileUrl = `http://${host}:${port}`;
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(mobileUrl)}`;
+      document.getElementById('qrUrlText').textContent = mobileUrl;
+    } else {
+      document.getElementById('qrUrlText').textContent = "Servidor local: http://localhost:5000";
+    }
+  </script>
+</body>
+</html>

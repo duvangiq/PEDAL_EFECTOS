@@ -1,0 +1,76 @@
+# ninja log v7
+22	125	8171615840311807	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+75	1203	8171483804606650	CMakeFiles/PEDAL_EFECTOS.dir/startup_stm32h562xx.s.obj	8f5a474842342721
+67	1233	8171483804547958	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/sysmem.c.obj	e34415e67a1ddb71
+71	1862	8171483804547958	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/syscalls.c.obj	1c27d419d60ffb4c
+85	1706	8171483804729714	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/delays.c.obj	a956a0b4137cddcf
+94	1785	8171483804823152	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/kalman.c.obj	80b70139f939d966
+104	1716	8171483804894778	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/timer.c.obj	8a110d154abaa24f
+71	1649	8171600753957005	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/stm32h5xx_it.c.obj	2171664ef45e6e0d
+112	1818	8171483804982543	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/uart.c.obj	5886d19e53523519
+139	1443	8171615841487837	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/oled_ssd1306.c.obj	1b1a37310bdda106
+1708	2829	8171483820966766	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dma.c.obj	28feae0193256d56
+79	2008	8171483804664831	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/MPU6050.c.obj	edcb4e1600479cf7
+360	1207	8171609926892319	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/stm32h5xx_hal_msp.c.obj	eac9e067252cfb31
+1233	2555	8171483816211037	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_adc_ex.c.obj	6a2d98146807a38e
+1216	2412	8171483816026832	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_adc.c.obj	69d49387aeed438f
+1209	2267	8171483815972382	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Core/Src/system_stm32h5xx.c.obj	445cd70c6ba75d69
+49	466	8171579037178491	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/dsp_effects.c.obj	124021b6a52038fa
+133	1481	8171615841419700	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+1855	2914	8171483822429238	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_flash.c.obj	eadbe1fab8db601e
+2029	3116	8171483824169152	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_pwr_ex.c.obj	9bde4e11a53f67f1
+1961	2983	8171483823498934	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_gpio.c.obj	b9626ed20d4c70c4
+1785	2849	8171483821717397	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_rcc.c.obj	340418f3377c07d9
+2370	3209	8171483827580231	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_exti.c.obj	c6b1327ce8789e4f
+1862	3122	8171483822489216	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_flash_ex.c.obj	934e5c2227748497
+2036	3053	8171483824235104	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_cortex.c.obj	73fca929a2f63fa4
+1838	3100	8171483822265618	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_rcc_ex.c.obj	6942b1467c2e4a24
+2277	3180	8171483826643667	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal.c.obj	9d79a1b7fe73ebb1
+1716	3089	8171483821041884	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dma_ex.c.obj	116558bfe5d4fa6
+2555	3312	8171483829434352	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dac_ex.c.obj	b6ee389f741e93
+1968	2784	8171483823546771	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_pwr.c.obj	3ac4f4719142c1e8
+2830	3439	8171483832171842	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_i2c_ex.c.obj	8b3ccbc51581f2df
+2414	3277	8171483828015174	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dac.c.obj	b9dcba93af7717bf
+2849	3519	8171483832377300	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_icache.c.obj	a8ae63af47f8cc13
+2784	3729	8171483831720113	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_i2c.c.obj	f2b9c01c4cfbc1ed
+3089	3667	8171483834777581	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_uart_ex.c.obj	7f3d0babdce6a31d
+2914	3843	8171483833030837	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_tim.c.obj	dba25132f3036c45
+2987	3704	8171483833750509	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_tim_ex.c.obj	75afa90cc5e2bc9e
+3071	3794	8171483834595226	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_uart.c.obj	d5317d504cb42a8b
+1481	2217	8171615854924279	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+50	416	8171483803491405	build.ninja	b593a6e48e86c7df
+50	416	8171483803491405	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/cmake_install.cmake	b593a6e48e86c7df
+50	416	8171483803491405	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/cmake/stm32cubemx/cmake_install.cmake	b593a6e48e86c7df
+61	401	8171579037349921	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/tuner.c.obj	cd1d981b505d6d79
+22	59	8171618806158860	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+74	1763	8171618806621909	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/oled_ssd1306.c.obj	1b1a37310bdda106
+69	1769	8171618806621909	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+1770	2798	8171618823682695	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+18	78	8171621267755971	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+85	1336	8171621268379414	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+1336	1922	8171621280966681	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+13	48	8171622017988486	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+7	48	8171625691303365	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+56	1247	8171625691862511	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+1248	1838	8171625703792765	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+21	71	8171641600385712	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+88	1593	8171641600934152	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/oled_ssd1306.c.obj	1b1a37310bdda106
+80	1600	8171641600934152	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+1600	2275	8171641616176862	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+66	151	8171747552705024	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+160	3296	8171747553598386	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/dsp_effects.c.obj	124021b6a52038fa
+3296	4560	8171747584859775	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+18	60	8171754686474486	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+83	1378	8171754687098931	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/oled_ssd1306.c.obj	1b1a37310bdda106
+74	1389	8171754687013941	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/dsp_effects.c.obj	124021b6a52038fa
+68	1471	8171754686972547	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+1471	2107	8171754700992638	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+67	113	8174692496189473	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+263	2287	8174692498190587	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/oled_ssd1306.c.obj	1b1a37310bdda106
+117	2300	8174692496727571	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+2300	3493	8174692518602236	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+114	194	8174699996554955	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94
+2767	3836	8174700023097726	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/oled_ssd1306.c.obj	1b1a37310bdda106
+211	4421	8174699997502670	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+4421	6596	8174700039593897	PEDAL_EFECTOS.elf	d6ac1c587f959fae
+50	87	8177704297658398	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/cmake.verify_globs	ba0d82df9ac5fa94

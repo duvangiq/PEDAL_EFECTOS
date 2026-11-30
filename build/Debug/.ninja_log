@@ -1,0 +1,44 @@
+# ninja log v7
+76	229	8135590029586627	CMakeFiles/PEDAL_EFECTOS.dir/startup_stm32h562xx.s.obj	8f5a474842342721
+68	236	8135590029522579	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/sysmem.c.obj	e34415e67a1ddb71
+71	292	8135590029542643	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/syscalls.c.obj	1c27d419d60ffb4c
+50	3305	8174510703892263	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/main.c.obj	6640f1a7ad2e6ff2
+253	2855	8174510705966014	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/stm32h5xx_hal_msp.c.obj	eac9e067252cfb31
+247	2869	8174510705921718	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/stm32h5xx_it.c.obj	2171664ef45e6e0d
+96	1273	8135581552419944	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_rcc.c.obj	340418f3377c07d9
+49	1293	8135581551945221	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Core/Src/system_stm32h5xx.c.obj	445cd70c6ba75d69
+108	1301	8135581552536024	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_flash.c.obj	eadbe1fab8db601e
+84	1308	8135581552299570	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dma.c.obj	28feae0193256d56
+244	1315	8135581553903090	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_gpio.c.obj	b9626ed20d4c70c4
+213	1322	8135581553588789	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_flash_ex.c.obj	934e5c2227748497
+55	1329	8135581552015212	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_adc.c.obj	69d49387aeed438f
+80	1336	8135581552259553	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_adc_ex.c.obj	6a2d98146807a38e
+525	1342	8135581556708645	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_pwr.c.obj	3ac4f4719142c1e8
+90	1349	8135581552358116	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dma_ex.c.obj	116558bfe5d4fa6
+102	1355	8135581552472423	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_rcc_ex.c.obj	6942b1467c2e4a24
+1281	2111	8135581564275066	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_exti.c.obj	c6b1327ce8789e4f
+1210	2111	8135581563555296	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_pwr_ex.c.obj	9bde4e11a53f67f1
+1315	2166	8135581564608706	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_i2c_ex.c.obj	8b3ccbc51581f2df
+1238	2192	8135581563844045	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal.c.obj	9d79a1b7fe73ebb1
+1232	2193	8135581563783225	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_cortex.c.obj	73fca929a2f63fa4
+1293	2198	8135581564393647	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dac.c.obj	b9dcba93af7717bf
+1349	2232	8135581564950280	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_uart_ex.c.obj	7f3d0babdce6a31d
+1322	2255	8135581564682234	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_icache.c.obj	a8ae63af47f8cc13
+1301	2261	8135581564462438	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_dac_ex.c.obj	b6ee389f741e93
+1336	2328	8135581564814683	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_tim_ex.c.obj	75afa90cc5e2bc9e
+1342	2345	8135581564879826	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_uart.c.obj	d5317d504cb42a8b
+1308	2370	8135581564537512	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_i2c.c.obj	f2b9c01c4cfbc1ed
+1329	2442	8135581564744660	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H5xx_HAL_Driver/Src/stm32h5xx_hal_tim.c.obj	dba25132f3036c45
+3305	4482	8174510736488574	PEDAL_EFECTOS.elf	b61832dbf7668211
+39	499	8177691262863363	build.ninja	40d37718fd51730
+39	499	8177691262674381	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/Debug/cmake_install.cmake	40d37718fd51730
+39	499	8177691262714006	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/Debug/cmake/stm32cubemx/cmake_install.cmake	40d37718fd51730
+20	49	8174510770920563	C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/Debug/CMakeFiles/cmake.verify_globs	9948a0ac4c82978b
+101	1577	8145167821652486	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/kalman.c.obj	80b70139f939d966
+266	3135	8174510706092599	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/dsp_effects.c.obj	124021b6a52038fa
+114	1539	8145167821793049	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/uart.c.obj	5886d19e53523519
+109	1591	8145167821740493	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/timer.c.obj	8a110d154abaa24f
+90	1584	8145167821540397	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/delays.c.obj	a956a0b4137cddcf
+260	3134	8174510706023426	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/MPU6050.c.obj	edcb4e1600479cf7
+273	3162	8174510706164531	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/oled_ssd1306.c.obj	1b1a37310bdda106
+279	1926	8174510706226965	CMakeFiles/PEDAL_EFECTOS.dir/Core/Src/librerias/tuner.c.obj	cd1d981b505d6d79

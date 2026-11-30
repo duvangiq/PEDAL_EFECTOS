@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVN PRISMA / MULTI-FX V001 — Hardware 3D Ensamblado y Armable</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 35%, #242a3a 0%, #0e1117 100%);
+    color: #e2e8f4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  header {
+    background: rgba(22, 28, 40, 0.96);
+    backdrop-filter: blur(14px);
+    border-bottom: 2px solid rgba(0, 240, 255, 0.35);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .title-group h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #00f0ff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-shadow: 0 0 16px rgba(0, 240, 255, 0.5);
+  }
+  .badge {
+    background: #00f0ff;
+    color: #05101a;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge-exp {
+    background: #ff007f;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    box-shadow: 0 0 10px rgba(255, 0, 127, 0.6);
+  }
+  .title-group p {
+    font-size: 0.76rem;
+    color: #a0b2cc;
+  }
+  #viewport {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #viewport:active { cursor: grabbing; }
+
+  /* Views Toolbar Top-Right */
+  .views-bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  button.view-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #d8e2ec;
+    padding: 6px 11px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  button.view-btn:hover {
+    background: rgba(0, 240, 255, 0.2);
+    color: #fff;
+    border-color: #00f0ff;
+  }
+
+  /* Controls Overlay */
+  .hud-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 24, 36, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 14px;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 16px 44px rgba(0,0,0,0.7), 0 0 24px rgba(0, 240, 255, 0.15);
+    z-index: 5;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+  button.hud-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #cfd8dc;
+    padding: 7px 12px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button.hud-btn:hover {
+    background: rgba(0, 240, 255, 0.2);
+    color: #fff;
+    border-color: rgba(0, 240, 255, 0.5);
+  }
+  button.hud-btn.active {
+    background: #00f0ff;
+    color: #03131e;
+    border-color: #00f0ff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.7);
+    font-weight: 700;
+  }
+  .divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Expression Pedal Slider Widget in HUD */
+  .exp-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 5px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 0, 127, 0.5);
+  }
+  .exp-control label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #ff3399;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .exp-control input[type=range] {
+    width: 130px;
+    accent-color: #ff007f;
+    cursor: pointer;
+  }
+  .exp-val {
+    font-family: monospace;
+    font-size: 0.82rem;
+    font-weight: bold;
+    color: #00ffcc;
+    min-width: 48px;
+    text-align: right;
+  }
+  
+  /* Side Specs Card */
+  .specs-card {
+    position: absolute;
+    top: 70px;
+    right: 20px;
+    background: rgba(18, 24, 36, 0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 12px;
+    padding: 14px 18px;
+    width: 295px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.6);
+    z-index: 5;
+    font-size: 0.76rem;
+  }
+  .specs-card h3 {
+    font-size: 0.88rem;
+    color: #00f0ff;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .spec-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: #b0bec5;
+  }
+  .spec-item span.val {
+    color: #fff;
+    font-weight: 600;
+  }
+  .instructions {
+    margin-top: 10px;
+    font-size: 0.71rem;
+    color: #8fa2b8;
+    line-height: 1.4;
+  }
+  .highlight-cyan {
+    color: #00f0ff;
+    font-weight: bold;
+  }
+  .highlight-pink {
+    color: #ff007f;
+    font-weight: bold;
+  }
+
+  /* Legend & Ports Callout Box */
+  .legend-box {
+    position: absolute;
+    top: 70px;
+    left: 20px;
+    background: rgba(18, 24, 36, 0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 12px;
+    padding: 14px 18px;
+    width: 290px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.6);
+    z-index: 5;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  .legend-box h4 {
+    color: #00f0ff;
+    font-size: 0.84rem;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .callout {
+    margin: 5px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+</style>
+
+<!-- THREE.JS OFFLINE / ONLINE LOADER -->
+<script src="three.min.js"></script>
+<script>
+  if (typeof THREE === 'undefined') {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+  }
+</script>
+
+<!-- EMBEDDED ORBITCONTROLS -->
+<script>
+( function () {
+
+	// Unlike TrackballControls, it maintains the "up" direction object.up (+Y by default).
+	//
+	//    Orbit - left mouse / touch: one-finger move
+	//    Zoom - middle mouse, or mousewheel / touch: two-finger spread or squish
+	//    Pan - right mouse, or left mouse + ctrl/meta/shiftKey, or arrow keys / touch: two-finger move
+
+	const _changeEvent = {
+		type: 'change'
+	};
+	const _startEvent = {
+		type: 'start'
+	};
+	const _endEvent = {
+		type: 'end'
+	};
+
+	class OrbitControls extends THREE.EventDispatcher {
+
+		constructor( object, domElement ) {
+
+			super();
+			if ( domElement === undefined ) console.warn( 'THREE.OrbitControls: The second parameter "domElement" is now mandatory.' );
+			if ( domElement === document ) console.error( 'THREE.OrbitControls: "document" should not be used as the target "domElement". Please use "renderer.domElement" instead.' );
+			this.object = object;
+			this.domElement = domElement; // Set to false to disable this control
+
+			this.enabled = true; // "target" sets the location of focus, where the object orbits around
+
+			this.target = new THREE.Vector3(); // How far you can dolly in and out ( PerspectiveCamera only )
+
+			this.minDistance = 0;
+			this.maxDistance = Infinity; // How far you can zoom in and out ( OrthographicCamera only )
+
+			this.minZoom = 0;
+			this.maxZoom = Infinity; // How far you can orbit vertically, upper and lower limits.
+			// Range is 0 to Math.PI radians.
+
+			this.minPolarAngle = 0; // radians
+
+			this.maxPolarAngle = Math.PI; // radians
+			// How far you can orbit horizontally, upper and lower limits.
+			// If set, the interval [ min, max ] must be a sub-interval of [ - 2 PI, 2 PI ], with ( max - min < 2 PI )
+
+			this.minAzimuthAngle = - Infinity; // radians
+
+			this.maxAzimuthAngle = Infinity; // radians
+			// Set to true to enable damping (inertia)
+			// If damping is enabled, you must call controls.update() in your animation loop
+
+			this.enableDamping = false;
+			this.dampingFactor = 0.05; // This option actually enables dollying in and out; left as "zoom" for backwards compatibility.
+			// Set to false to disable zooming
+
+			this.enableZoom = true;
+			this.zoomSpeed = 1.0; // Set to false to disable rotating
+
+			this.enableRotate = true;
+			this.rotateSpeed = 1.0; // Set to false to disable panning
+
+			this.enablePan = true;
+			this.panSpeed = 1.0;
+			this.screenSpacePanning = true; // if false, pan orthogonal to world-space direction camera.up
+
+			this.keyPanSpeed = 7.0; // pixels moved per arrow key push
+			// Set to true to automatically rotate around the target
+			// If auto-rotate is enabled, you must call controls.update() in your animation loop
+
+			this.autoRotate = false;
+			this.autoRotateSpeed = 2.0; // 30 seconds per orbit when fps is 60
+			// The four arrow keys
+
+			this.keys = {
+				LEFT: 'ArrowLeft',
+				UP: 'ArrowUp',
+				RIGHT: 'ArrowRight',
+				BOTTOM: 'ArrowDown'
+			}; // Mouse buttons
+
+			this.mouseButtons = {
+				LEFT: THREE.MOUSE.ROTATE,
+				MIDDLE: THREE.MOUSE.DOLLY,
+				RIGHT: THREE.MOUSE.PAN
+			}; // Touch fingers
+
+			this.touches = {
+				ONE: THREE.TOUCH.ROTATE,
+				TWO: THREE.TOUCH.DOLLY_PAN
+			}; // for reset
+
+			this.target0 = this.target.clone();
+			this.position0 = this.object.position.clone();
+			this.zoom0 = this.object.zoom; // the target DOM element for key events
+
+			this._domElementKeyEvents = null; //
+			// public methods
+			//
+
+			this.getPolarAngle = function () {
+
+				return spherical.phi;
+
+			};
+
+			this.getAzimuthalAngle = function () {
+
+				return spherical.theta;
+
+			};
+
+			this.listenToKeyEvents = function ( domElement ) {
+
+				domElement.addEventListener( 'keydown', onKeyDown );
+				this._domElementKeyEvents = domElement;
+
+			};
+
+			this.saveState = function () {
+
+				scope.target0.copy( scope.target );
+				scope.position0.copy( scope.object.position );
+				scope.zoom0 = scope.object.zoom;
+
+			};
+
+			this.reset = function () {
+
+				scope.target.copy( scope.target0 );
+				scope.object.position.copy( scope.position0 );
+				scope.object.zoom = scope.zoom0;
+				scope.object.updateProjectionMatrix();
+				scope.dispatchEvent( _changeEvent );
+				scope.update();
+				state = STATE.NONE;
+
+			}; // this method is exposed, but perhaps it would be better if we can make it private...
+
+
+			this.update = function () {
+
+				const offset = new THREE.Vector3(); // so camera.up is the orbit axis
+
+				const quat = new THREE.Quaternion().setFromUnitVectors( object.up, new THREE.Vector3( 0, 1, 0 ) );
+				const quatInverse = quat.clone().invert();
+				const lastPosition = new THREE.Vector3();
+				const lastQuaternion = new THREE.Quaternion();
+				const twoPI = 2 * Math.PI;
+				return function update() {
+
+					const position = scope.object.position;
+					offset.copy( position ).sub( scope.target ); // rotate offset to "y-axis-is-up" space
+
+					offset.applyQuaternion( quat ); // angle from z-axis around y-axis
+
+					spherical.setFromVector3( offset );
+
+					if ( scope.autoRotate && state === STATE.NONE ) {
+
+						rotateLeft( getAutoRotationAngle() );
+
+					}
+
+					if ( scope.enableDamping ) {
+
+						spherical.theta += sphericalDelta.theta * scope.dampingFactor;
+						spherical.phi += sphericalDelta.phi * scope.dampingFactor;
+
+					} else {
+
+						spherical.theta += sphericalDelta.theta;
+						spherical.phi += sphericalDelta.phi;
+
+					} // restrict theta to be between desired limits
+
+
+					let min = scope.minAzimuthAngle;
+					let max = scope.maxAzimuthAngle;
+
+					if ( isFinite( min ) && isFinite( max ) ) {
+
+						if ( min < - Math.PI ) min += twoPI; else if ( min > Math.PI ) min -= twoPI;
+						if ( max < - Math.PI ) max += twoPI; else if ( max > Math.PI ) max -= twoPI;
+
+						if ( min <= max ) {
+
+							spherical.theta = Math.max( min, Math.min( max, spherical.theta ) );
+
+						} else {
+
+							spherical.theta = spherical.theta > ( min + max ) / 2 ? Math.max( min, spherical.theta ) : Math.min( max, spherical.theta );
+
+						}
+
+					} // restrict phi to be between desired limits
+
+
+					spherical.phi = Math.max( scope.minPolarAngle, Math.min( scope.maxPolarAngle, spherical.phi ) );
+					spherical.makeSafe();
+					spherical.radius *= scale; // restrict radius to be between desired limits
+
+					spherical.radius = Math.max( scope.minDistance, Math.min( scope.maxDistance, spherical.radius ) ); // move target to panned location
+
+					if ( scope.enableDamping === true ) {
+
+						scope.target.addScaledVector( panOffset, scope.dampingFactor );
+
+					} else {
+
+						scope.target.add( panOffset );
+
+					}
+
+					offset.setFromSpherical( spherical ); // rotate offset back to "camera-up-vector-is-up" space
+
+					offset.applyQuaternion( quatInverse );
+					position.copy( scope.target ).add( offset );
+					scope.object.lookAt( scope.target );
+
+					if ( scope.enableDamping === true ) {
+
+						sphericalDelta.theta *= 1 - scope.dampingFactor;
+						sphericalDelta.phi *= 1 - scope.dampingFactor;
+						panOffset.multiplyScalar( 1 - scope.dampingFactor );
+
+					} else {
+
+						sphericalDelta.set( 0, 0, 0 );
+						panOffset.set( 0, 0, 0 );
+
+					}
+
+					scale = 1; // update condition is:
+					// min(camera displacement, camera rotation in radians)^2 > EPS
+					// using small-angle approximation cos(x/2) = 1 - x^2 / 8
+
+					if ( zoomChanged || lastPosition.distanceToSquared( scope.object.position ) > EPS || 8 * ( 1 - lastQuaternion.dot( scope.object.quaternion ) ) > EPS ) {
+
+						scope.dispatchEvent( _changeEvent );
+						lastPosition.copy( scope.object.position );
+						lastQuaternion.copy( scope.object.quaternion );
+						zoomChanged = false;
+						return true;
+
+					}
+
+					return false;
+
+				};
+
+			}();
+
+			this.dispose = function () {
+
+				scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
+				scope.domElement.removeEventListener( 'pointerdown', onPointerDown );
+				scope.domElement.removeEventListener( 'wheel', onMouseWheel );
+				scope.domElement.removeEventListener( 'touchstart', onTouchStart );
+				scope.domElement.removeEventListener( 'touchend', onTouchEnd );
+				scope.domElement.removeEventListener( 'touchmove', onTouchMove );
+				scope.domElement.ownerDocument.removeEventListener( 'pointermove', onPointerMove );
+				scope.domElement.ownerDocument.removeEventListener( 'pointerup', onPointerUp );
+
+				if ( scope._domElementKeyEvents !== null ) {
+
+					scope._domElementKeyEvents.removeEventListener( 'keydown', onKeyDown );
+
+				} //scope.dispatchEvent( { type: 'dispose' } ); // should this be added here?
+
+			}; //
+			// internals
+			//
+
+
+			const scope = this;
+			const STATE = {
+				NONE: - 1,
+				ROTATE: 0,
+				DOLLY: 1,
+				PAN: 2,
+				TOUCH_ROTATE: 3,
+				TOUCH_PAN: 4,
+				TOUCH_DOLLY_PAN: 5,
+				TOUCH_DOLLY_ROTATE: 6
+			};
+			let state = STATE.NONE;
+			const EPS = 0.000001; // current position in spherical coordinates
+
+			const spherical = new THREE.Spherical();
+			const sphericalDelta = new THREE.Spherical();
+			let scale = 1;
+			const panOffset = new THREE.Vector3();
+			let zoomChanged = false;
+			const rotateStart = new THREE.Vector2();
+			const rotateEnd = new THREE.Vector2();
+			const rotateDelta = new THREE.Vector2();
+			const panStart = new THREE.Vector2();
+			const panEnd = new THREE.Vector2();
+			const panDelta = new THREE.Vector2();
+			const dollyStart = new THREE.Vector2();
+			const dollyEnd = new THREE.Vector2();
+			const dollyDelta = new THREE.Vector2();
+
+			function getAutoRotationAngle() {
+
+				return 2 * Math.PI / 60 / 60 * scope.autoRotateSpeed;
+
+			}
+
+			function getZoomScale() {
+
+				return Math.pow( 0.95, scope.zoomSpeed );
+
+			}
+
+			function rotateLeft( angle ) {
+
+				sphericalDelta.theta -= angle;
+
+			}
+
+			function rotateUp( angle ) {
+
+				sphericalDelta.phi -= angle;
+
+			}
+
+			const panLeft = function () {
+
+				const v = new THREE.Vector3();
+				return function panLeft( distance, objectMatrix ) {
+
+					v.setFromMatrixColumn( objectMatrix, 0 ); // get X column of objectMatrix
+
+					v.multiplyScalar( - distance );
+					panOffset.add( v );
+
+				};
+
+			}();
+
+			const panUp = function () {
+
+				const v = new THREE.Vector3();
+				return function panUp( distance, objectMatrix ) {
+
+					if ( scope.screenSpacePanning === true ) {
+
+						v.setFromMatrixColumn( objectMatrix, 1 );
+
+					} else {
+
+						v.setFromMatrixColumn( objectMatrix, 0 );
+						v.crossVectors( scope.object.up, v );
+
+					}
+
+					v.multiplyScalar( distance );
+					panOffset.add( v );
+
+				};
+
+			}(); // deltaX and deltaY are in pixels; right and down are positive
+
+
+			const pan = function () {
+
+				const offset = new THREE.Vector3();
+				return function pan( deltaX, deltaY ) {
+
+					const element = scope.domElement;
+
+					if ( scope.object.isPerspectiveCamera ) {
+
+						// perspective
+						const position = scope.object.position;
+						offset.copy( position ).sub( scope.target );
+						let targetDistance = offset.length(); // half of the fov is center to top of screen
+
+						targetDistance *= Math.tan( scope.object.fov / 2 * Math.PI / 180.0 ); // we use only clientHeight here so aspect ratio does not distort speed
+
+						panLeft( 2 * deltaX * targetDistance / element.clientHeight, scope.object.matrix );
+						panUp( 2 * deltaY * targetDistance / element.clientHeight, scope.object.matrix );
+
+					} else if ( scope.object.isOrthographicCamera ) {
+
+						// orthographic
+						panLeft( deltaX * ( scope.object.right - scope.object.left ) / scope.object.zoom / element.clientWidth, scope.object.matrix );
+						panUp( deltaY * ( scope.object.top - scope.object.bottom ) / scope.object.zoom / element.clientHeight, scope.object.matrix );
+
+					} else {
+
+						// camera neither orthographic nor perspective
+						console.warn( 'WARNING: OrbitControls.js encountered an unknown camera type - pan disabled.' );
+						scope.enablePan = false;
+
+					}
+
+				};
+
+			}();
+
+			function dollyOut( dollyScale ) {
+
+				if ( scope.object.isPerspectiveCamera ) {
+
+					scale /= dollyScale;
+
+				} else if ( scope.object.isOrthographicCamera ) {
+
+					scope.object.zoom = Math.max( scope.minZoom, Math.min( scope.maxZoom, scope.object.zoom * dollyScale ) );
+					scope.object.updateProjectionMatrix();
+					zoomChanged = true;
+
+				} else {
+
+					console.warn( 'WARNING: OrbitControls.js encountered an unknown camera type - dolly/zoom disabled.' );
+					scope.enableZoom = false;
+
+				}
+
+			}
+
+			function dollyIn( dollyScale ) {
+
+				if ( scope.object.isPerspectiveCamera ) {
+
+					scale *= dollyScale;
+
+				} else if ( scope.object.isOrthographicCamera ) {
+
+					scope.object.zoom = Math.max( scope.minZoom, Math.min( scope.maxZoom, scope.object.zoom / dollyScale ) );
+					scope.object.updateProjectionMatrix();
+					zoomChanged = true;
+
+				} else {
+
+					console.warn( 'WARNING: OrbitControls.js encountered an unknown camera type - dolly/zoom disabled.' );
+					scope.enableZoom = false;
+
+				}
+
+			} //
+			// event callbacks - update the object state
+			//
+
+
+			function handleMouseDownRotate( event ) {
+
+				rotateStart.set( event.clientX, event.clientY );
+
+			}
+
+			function handleMouseDownDolly( event ) {
+
+				dollyStart.set( event.clientX, event.clientY );
+
+			}
+
+			function handleMouseDownPan( event ) {
+
+				panStart.set( event.clientX, event.clientY );
+
+			}
+
+			function handleMouseMoveRotate( event ) {
+
+				rotateEnd.set( event.clientX, event.clientY );
+				rotateDelta.subVectors( rotateEnd, rotateStart ).multiplyScalar( scope.rotateSpeed );
+				const element = scope.domElement;
+				rotateLeft( 2 * Math.PI * rotateDelta.x / element.clientHeight ); // yes, height
+
+				rotateUp( 2 * Math.PI * rotateDelta.y / element.clientHeight );
+				rotateStart.copy( rotateEnd );
+				scope.update();
+
+			}
+
+			function handleMouseMoveDolly( event ) {
+
+				dollyEnd.set( event.clientX, event.clientY );
+				dollyDelta.subVectors( dollyEnd, dollyStart );
+
+				if ( dollyDelta.y > 0 ) {
+
+					dollyOut( getZoomScale() );
+
+				} else if ( dollyDelta.y < 0 ) {
+
+					dollyIn( getZoomScale() );
+
+				}
+
+				dollyStart.copy( dollyEnd );
+				scope.update();
+
+			}
+
+			function handleMouseMovePan( event ) {
+
+				panEnd.set( event.clientX, event.clientY );
+				panDelta.subVectors( panEnd, panStart ).multiplyScalar( scope.panSpeed );
+				pan( panDelta.x, panDelta.y );
+				panStart.copy( panEnd );
+				scope.update();
+
+			}
+
+			function handleMouseUp( ) { // no-op
+			}
+
+			function handleMouseWheel( event ) {
+
+				if ( event.deltaY < 0 ) {
+
+					dollyIn( getZoomScale() );
+
+				} else if ( event.deltaY > 0 ) {
+
+					dollyOut( getZoomScale() );
+
+				}
+
+				scope.update();
+
+			}
+
+			function handleKeyDown( event ) {
+
+				let needsUpdate = false;
+
+				switch ( event.code ) {
+
+					case scope.keys.UP:
+						pan( 0, scope.keyPanSpeed );
+						needsUpdate = true;
+						break;
+
+					case scope.keys.BOTTOM:
+						pan( 0, - scope.keyPanSpeed );
+						needsUpdate = true;
+						break;
+
+					case scope.keys.LEFT:
+						pan( scope.keyPanSpeed, 0 );
+						needsUpdate = true;
+						break;
+
+					case scope.keys.RIGHT:
+						pan( - scope.keyPanSpeed, 0 );
+						needsUpdate = true;
+						break;
+
+				}
+
+				if ( needsUpdate ) {
+
+					// prevent the browser from scrolling on cursor keys
+					event.preventDefault();
+					scope.update();
+
+				}
+
+			}
+
+			function handleTouchStartRotate( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					rotateStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					rotateStart.set( x, y );
+
+				}
+
+			}
+
+			function handleTouchStartPan( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					panStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					panStart.set( x, y );
+
+				}
+
+			}
+
+			function handleTouchStartDolly( event ) {
+
+				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
+				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
+				const distance = Math.sqrt( dx * dx + dy * dy );
+				dollyStart.set( 0, distance );
+
+			}
+
+			function handleTouchStartDollyPan( event ) {
+
+				if ( scope.enableZoom ) handleTouchStartDolly( event );
+				if ( scope.enablePan ) handleTouchStartPan( event );
+
+			}
+
+			function handleTouchStartDollyRotate( event ) {
+
+				if ( scope.enableZoom ) handleTouchStartDolly( event );
+				if ( scope.enableRotate ) handleTouchStartRotate( event );
+
+			}
+
+			function handleTouchMoveRotate( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					rotateEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					rotateEnd.set( x, y );
+
+				}
+
+				rotateDelta.subVectors( rotateEnd, rotateStart ).multiplyScalar( scope.rotateSpeed );
+				const element = scope.domElement;
+				rotateLeft( 2 * Math.PI * rotateDelta.x / element.clientHeight ); // yes, height
+
+				rotateUp( 2 * Math.PI * rotateDelta.y / element.clientHeight );
+				rotateStart.copy( rotateEnd );
+
+			}
+
+			function handleTouchMovePan( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					panEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					panEnd.set( x, y );
+
+				}
+
+				panDelta.subVectors( panEnd, panStart ).multiplyScalar( scope.panSpeed );
+				pan( panDelta.x, panDelta.y );
+				panStart.copy( panEnd );
+
+			}
+
+			function handleTouchMoveDolly( event ) {
+
+				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
+				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
+				const distance = Math.sqrt( dx * dx + dy * dy );
+				dollyEnd.set( 0, distance );
+				dollyDelta.set( 0, Math.pow( dollyEnd.y / dollyStart.y, scope.zoomSpeed ) );
+				dollyOut( dollyDelta.y );
+				dollyStart.copy( dollyEnd );
+
+			}
+
+			function handleTouchMoveDollyPan( event ) {
+
+				if ( scope.enableZoom ) handleTouchMoveDolly( event );
+				if ( scope.enablePan ) handleTouchMovePan( event );
+
+			}
+
+			function handleTouchMoveDollyRotate( event ) {
+
+				if ( scope.enableZoom ) handleTouchMoveDolly( event );
+				if ( scope.enableRotate ) handleTouchMoveRotate( event );
+
+			}
+
+			function handleTouchEnd( ) { // no-op
+			} //
+			// event handlers - FSM: listen for events and reset state
+			//
+
+
+			function onPointerDown( event ) {
+
+				if ( scope.enabled === false ) return;
+
+				switch ( event.pointerType ) {
+
+					case 'mouse':
+					case 'pen':
+						onMouseDown( event );
+						break;
+        // TODO touch
+
+				}
+
+			}
+
+			function onPointerMove( event ) {
+
+				if ( scope.enabled === false ) return;
+
+				switch ( event.pointerType ) {
+
+					case 'mouse':
+					case 'pen':
+						onMouseMove( event );
+						break;
+        // TODO touch
+
+				}
+
+			}
+
+			function onPointerUp( event ) {
+
+				switch ( event.pointerType ) {
+
+					case 'mouse':
+					case 'pen':
+						onMouseUp( event );
+						break;
+        // TODO touch
+
+				}
+
+			}
+
+			function onMouseDown( event ) {
+
+				// Prevent the browser from scrolling.
+				event.preventDefault(); // Manually set the focus since calling preventDefault above
+				// prevents the browser from setting it automatically.
+
+				scope.domElement.focus ? scope.domElement.focus() : window.focus();
+				let mouseAction;
+
+				switch ( event.button ) {
+
+					case 0:
+						mouseAction = scope.mouseButtons.LEFT;
+						break;
+
+					case 1:
+						mouseAction = scope.mouseButtons.MIDDLE;
+						break;
+
+					case 2:
+						mouseAction = scope.mouseButtons.RIGHT;
+						break;
+
+					default:
+						mouseAction = - 1;
+
+				}
+
+				switch ( mouseAction ) {
+
+					case THREE.MOUSE.DOLLY:
+						if ( scope.enableZoom === false ) return;
+						handleMouseDownDolly( event );
+						state = STATE.DOLLY;
+						break;
+
+					case THREE.MOUSE.ROTATE:
+						if ( event.ctrlKey || event.metaKey || event.shiftKey ) {
+
+							if ( scope.enablePan === false ) return;
+							handleMouseDownPan( event );
+							state = STATE.PAN;
+
+						} else {
+
+							if ( scope.enableRotate === false ) return;
+							handleMouseDownRotate( event );
+							state = STATE.ROTATE;
+
+						}
+
+						break;
+
+					case THREE.MOUSE.PAN:
+						if ( event.ctrlKey || event.metaKey || event.shiftKey ) {
+
+							if ( scope.enableRotate === false ) return;
+							handleMouseDownRotate( event );
+							state = STATE.ROTATE;
+
+						} else {
+
+							if ( scope.enablePan === false ) return;
+							handleMouseDownPan( event );
+							state = STATE.PAN;
+
+						}
+
+						break;
+
+					default:
+						state = STATE.NONE;
+
+				}
+
+				if ( state !== STATE.NONE ) {
+
+					scope.domElement.ownerDocument.addEventListener( 'pointermove', onPointerMove );
+					scope.domElement.ownerDocument.addEventListener( 'pointerup', onPointerUp );
+					scope.dispatchEvent( _startEvent );
+
+				}
+
+			}
+
+			function onMouseMove( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault();
+
+				switch ( state ) {
+
+					case STATE.ROTATE:
+						if ( scope.enableRotate === false ) return;
+						handleMouseMoveRotate( event );
+						break;
+
+					case STATE.DOLLY:
+						if ( scope.enableZoom === false ) return;
+						handleMouseMoveDolly( event );
+						break;
+
+					case STATE.PAN:
+						if ( scope.enablePan === false ) return;
+						handleMouseMovePan( event );
+						break;
+
+				}
+
+			}
+
+			function onMouseUp( event ) {
+
+				scope.domElement.ownerDocument.removeEventListener( 'pointermove', onPointerMove );
+				scope.domElement.ownerDocument.removeEventListener( 'pointerup', onPointerUp );
+				if ( scope.enabled === false ) return;
+				handleMouseUp( event );
+				scope.dispatchEvent( _endEvent );
+				state = STATE.NONE;
+
+			}
+
+			function onMouseWheel( event ) {
+
+				if ( scope.enabled === false || scope.enableZoom === false || state !== STATE.NONE && state !== STATE.ROTATE ) return;
+				event.preventDefault();
+				scope.dispatchEvent( _startEvent );
+				handleMouseWheel( event );
+				scope.dispatchEvent( _endEvent );
+
+			}
+
+			function onKeyDown( event ) {
+
+				if ( scope.enabled === false || scope.enablePan === false ) return;
+				handleKeyDown( event );
+
+			}
+
+			function onTouchStart( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault(); // prevent scrolling
+
+				switch ( event.touches.length ) {
+
+					case 1:
+						switch ( scope.touches.ONE ) {
+
+							case THREE.TOUCH.ROTATE:
+								if ( scope.enableRotate === false ) return;
+								handleTouchStartRotate( event );
+								state = STATE.TOUCH_ROTATE;
+								break;
+
+							case THREE.TOUCH.PAN:
+								if ( scope.enablePan === false ) return;
+								handleTouchStartPan( event );
+								state = STATE.TOUCH_PAN;
+								break;
+
+							default:
+								state = STATE.NONE;
+
+						}
+
+						break;
+
+					case 2:
+						switch ( scope.touches.TWO ) {
+
+							case THREE.TOUCH.DOLLY_PAN:
+								if ( scope.enableZoom === false && scope.enablePan === false ) return;
+								handleTouchStartDollyPan( event );
+								state = STATE.TOUCH_DOLLY_PAN;
+								break;
+
+							case THREE.TOUCH.DOLLY_ROTATE:
+								if ( scope.enableZoom === false && scope.enableRotate === false ) return;
+								handleTouchStartDollyRotate( event );
+								state = STATE.TOUCH_DOLLY_ROTATE;
+								break;
+
+							default:
+								state = STATE.NONE;
+
+						}
+
+						break;
+
+					default:
+						state = STATE.NONE;
+
+				}
+
+				if ( state !== STATE.NONE ) {
+
+					scope.dispatchEvent( _startEvent );
+
+				}
+
+			}
+
+			function onTouchMove( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault(); // prevent scrolling
+
+				switch ( state ) {
+
+					case STATE.TOUCH_ROTATE:
+						if ( scope.enableRotate === false ) return;
+						handleTouchMoveRotate( event );
+						scope.update();
+						break;
+
+					case STATE.TOUCH_PAN:
+						if ( scope.enablePan === false ) return;
+						handleTouchMovePan( event );
+						scope.update();
+						break;
+
+					case STATE.TOUCH_DOLLY_PAN:
+						if ( scope.enableZoom === false && scope.enablePan === false ) return;
+						handleTouchMoveDollyPan( event );
+						scope.update();
+						break;
+
+					case STATE.TOUCH_DOLLY_ROTATE:
+						if ( scope.enableZoom === false && scope.enableRotate === false ) return;
+						handleTouchMoveDollyRotate( event );
+						scope.update();
+						break;
+
+					default:
+						state = STATE.NONE;
+
+				}
+
+			}
+
+			function onTouchEnd( event ) {
+
+				if ( scope.enabled === false ) return;
+				handleTouchEnd( event );
+				scope.dispatchEvent( _endEvent );
+				state = STATE.NONE;
+
+			}
+
+			function onContextMenu( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault();
+
+			} //
+
+
+			scope.domElement.addEventListener( 'contextmenu', onContextMenu );
+			scope.domElement.addEventListener( 'pointerdown', onPointerDown );
+			scope.domElement.addEventListener( 'wheel', onMouseWheel, {
+				passive: false
+			} );
+			scope.domElement.addEventListener( 'touchstart', onTouchStart, {
+				passive: false
+			} );
+			scope.domElement.addEventListener( 'touchend', onTouchEnd );
+			scope.domElement.addEventListener( 'touchmove', onTouchMove, {
+				passive: false
+			} ); // force an update at start
+
+			this.update();
+
+		}
+
+	} // This set of controls performs orbiting, dollying (zooming), and panning.
+	// Unlike TrackballControls, it maintains the "up" direction object.up (+Y by default).
+	// This is very similar to OrbitControls, another set of touch behavior
+	//
+	//    Orbit - right mouse, or left mouse + ctrl/meta/shiftKey / touch: two-finger rotate
+	//    Zoom - middle mouse, or mousewheel / touch: two-finger spread or squish
+	//    Pan - left mouse, or arrow keys / touch: one-finger move
+
+
+	class MapControls extends OrbitControls {
+
+		constructor( object, domElement ) {
+
+			super( object, domElement );
+			this.screenSpacePanning = false; // pan orthogonal to world-space direction camera.up
+
+			this.mouseButtons.LEFT = THREE.MOUSE.PAN;
+			this.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+			this.touches.ONE = THREE.TOUCH.PAN;
+			this.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+
+		}
+
+	}
+
+	THREE.MapControls = MapControls;
+	THREE.OrbitControls = OrbitControls;
+
+} )();
+
+</script>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>PRISMA / MULTI-FX <span class="badge">V001</span> <span class="badge-exp">EXP MPU-6050</span></h1>
+    <p>Conjunto 3D Armable Imprimible (0 Piezas Flotantes • CSG Sólido Manifold)</p>
+  </div>
+  <div class="views-bar">
+    <button class="view-btn" onclick="setView('top')">🔍 Superior (Top)</button>
+    <button class="view-btn" onclick="setView('front')">🔍 Frontal</button>
+    <button class="view-btn" onclick="setView('side')">🔍 Puertos MPU / LED</button>
+    <button class="view-btn" onclick="setView('iso')">🔍 3D Libre</button>
+    <div class="divider" style="height:18px;"></div>
+    <button class="hud-btn" id="btn-explode" onclick="toggleExplode()">💥 Despiece Armable</button>
+    <button class="hud-btn" id="btn-trans" onclick="toggleTransparency()">👻 Rayos X</button>
+    <button class="hud-btn" id="btn-autowah" onclick="toggleAutoWah()">🌊 Auto-Wah</button>
+  </div>
+</header>
+
+<div id="viewport"></div>
+
+<div class="legend-box">
+  <h4>🧩 Arquitectura Armable 100% Sólida</h4>
+  <div class="callout"><span style="color:#00f0ff;">1️⃣</span> <b>Caja Superior (Main):</b> Carcasa inclinada con postes de esquina macizos unidos a la pared interior.</div>
+  <div class="callout"><span style="color:#00ffcc;">2️⃣</span> <b>Tapa Base (Bottom Lid):</b> Base plana con 4 soportes M3 integrados para atornillar la PCB directamente.</div>
+  <div class="callout"><span style="color:#ff007f;">3️⃣</span> <b>Base Expresión:</b> Chasis fijo con paso de cable y orejetas de eje M5.</div>
+  <div class="callout"><span style="color:#ffcc00;">4️⃣</span> <b>Balancín Expresión:</b> Pedal estriado con nicho empotrado para el MPU-6050.</div>
+  <div style="margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.1); color:#ff77b0;">
+    ✅ <i>Pulsa <b>"Despiece Armable"</b> para ver cómo encaja cada pieza sin flotar.</i>
+  </div>
+</div>
+
+<div class="specs-card">
+  <h3>📐 Modelos STL Imprimibles <span class="badge">1 SÓLIDO / ARCHIVO</span></h3>
+  <div class="spec-item"><span>Caja Superior:</span> <span class="val highlight-cyan">1 Sólido (0 Flotantes)</span></div>
+  <div class="spec-item"><span>Tapa con Soportes:</span> <span class="val highlight-cyan">1 Sólido (Soportes PCB Fused)</span></div>
+  <div class="spec-item"><span>Base Expresión:</span> <span class="val highlight-pink">1 Sólido</span></div>
+  <div class="spec-item"><span>Balancín Expresión:</span> <span class="val highlight-pink">1 Sólido</span></div>
+  <div class="spec-item"><span>Salida MPU6050:</span> <span class="val">Lateral Der (Facing Exp)</span></div>
+  <div class="spec-item"><span>Canal de Tira LED:</span> <span class="val">Integrado en Base Perimetral</span></div>
+  <div class="spec-item"><span>Tornillería:</span> <span class="val">M3 Chasis • M5 Eje Wah</span></div>
+  <p class="instructions">🖱️ <b>Arrastrar:</b> Rotar órbita 3D<br>📜 <b>Rueda:</b> Zoom<br>🖱️ <b>Click Footswitch:</b> Cambiar preset</p>
+</div>
+
+<div class="hud-panel">
+  <span style="font-size:0.74rem; font-weight:800; color:#00f0ff; text-transform:uppercase;">Efecto:</span>
+  <div class="btn-group">
+    <button class="hud-btn active" onclick="setEffect(0, this)">🩵 CLEAN</button>
+    <button class="hud-btn" onclick="setEffect(1, this)">💚 OVERDRIVE</button>
+    <button class="hud-btn" onclick="setEffect(2, this)">❤️ DISTORTION</button>
+    <button class="hud-btn" onclick="setEffect(3, this)">💛 CHORUS</button>
+    <button class="hud-btn" onclick="setEffect(4, this)">💜 DELAY</button>
+    <button class="hud-btn" onclick="setEffect(5, this)">🔥 WAH / PITCH</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="exp-control">
+    <label>🎚️ MPU-6050 Tilt:</label>
+    <input type="range" id="expSlider" min="-14" max="14" step="0.5" value="0" oninput="onExpSlider(this.value)">
+    <span class="exp-val" id="expAngleDisplay">0.0°</span>
+  </div>
+</div>
+
+<script>
+// --- THREE.JS SCENE SETUP ---
+const container = document.getElementById('viewport');
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 1, 1500);
+camera.position.set(25, 230, 240);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.35;
+container.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.maxPolarAngle = Math.PI / 2 + 0.05;
+controls.minDistance = 60;
+controls.maxDistance = 750;
+controls.target.set(25, 20, 0);
+
+// --- BRIGHT, RICH STUDIO LIGHTING ---
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.15);
+scene.add(ambientLight);
+
+const mainKeyLight = new THREE.DirectionalLight(0xfffbf2, 1.6);
+mainKeyLight.position.set(120, 320, 160);
+mainKeyLight.castShadow = true;
+mainKeyLight.shadow.mapSize.width = 2048;
+mainKeyLight.shadow.mapSize.height = 2048;
+mainKeyLight.shadow.bias = -0.0004;
+scene.add(mainKeyLight);
+
+const fillLight = new THREE.DirectionalLight(0xddeeff, 1.1);
+fillLight.position.set(-160, 180, 100);
+scene.add(fillLight);
+
+const cyanRimLight = new THREE.DirectionalLight(0x00f0ff, 0.7);
+cyanRimLight.position.set(200, 100, -150);
+scene.add(cyanRimLight);
+
+const warmBounce = new THREE.DirectionalLight(0xffd59e, 0.5);
+warmBounce.position.set(0, -50, 100);
+scene.add(warmBounce);
+
+// Studio Floor Grid
+const grid = new THREE.GridHelper(500, 50, 0x334460, 0x1c2436);
+grid.position.y = -0.5;
+scene.add(grid);
+
+const shadowFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(600, 600),
+  new THREE.ShadowMaterial({ opacity: 0.25 })
+);
+shadowFloor.rotation.x = -Math.PI / 2;
+shadowFloor.position.y = -0.6;
+shadowFloor.receiveShadow = true;
+scene.add(shadowFloor);
+
+// --- PREMIUM BOUTIQUE MATERIALS ---
+const matMainChassis = new THREE.MeshStandardMaterial({
+  color: 0x485060, // Anodized gunmetal space gray
+  metalness: 0.60,
+  roughness: 0.32
+});
+
+const matExpChassis = new THREE.MeshStandardMaterial({
+  color: 0x3e4452,
+  metalness: 0.65,
+  roughness: 0.35
+});
+
+const matRubber = new THREE.MeshStandardMaterial({
+  color: 0x222630,
+  metalness: 0.1,
+  roughness: 0.85
+});
+
+const matChrome = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  metalness: 0.96,
+  roughness: 0.10
+});
+
+const matGold = new THREE.MeshStandardMaterial({
+  color: 0xe6b800,
+  metalness: 0.85,
+  roughness: 0.25
+});
+
+const matPCB = new THREE.MeshStandardMaterial({
+  color: 0x116634,
+  metalness: 0.3,
+  roughness: 0.35
+});
+
+const matOledScreen = new THREE.MeshBasicMaterial({ color: 0x010306 });
+const matOledGlow = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+
+const matLedHalo = new THREE.MeshBasicMaterial({
+  color: 0x00f0ff,
+  transparent: true,
+  opacity: 0.90
+});
+
+const matCable = new THREE.MeshStandardMaterial({
+  color: 0x20242e,
+  metalness: 0.3,
+  roughness: 0.6
+});
+
+const matMPU = new THREE.MeshStandardMaterial({
+  color: 0x1a4ec8,
+  metalness: 0.4,
+  roughness: 0.3
+});
+
+// ==============================================================================
+// 1. HIGH-RESOLUTION ARTWORK GENERATOR (CANVAS 2048 x 1450)
+// ==============================================================================
+function createFaceplateTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 1450;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#262c3b';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < canvas.height; y += 3) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+
+  // Title & Header
+  ctx.shadowColor = '#00f0ff';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 94px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillText('PRISMA / MULTI-FX', 90, 160);
+
+  ctx.shadowBlur = 10;
+  ctx.font = 'bold 54px monospace';
+  ctx.fillStyle = '#00f0ff';
+  ctx.fillText('V001', 570, 240);
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#b4c6de';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText('DESIGNED BY DUVAN • 2026', 90, 240);
+  ctx.fillText('STM32H562 CORTEX-M33 250MHz • 24-BIT 44.1kHz', 90, 280);
+
+  // Center Geometric Prism Emblem
+  const prismX = 170;
+  const prismY = 360;
+  const pSize = 130;
+
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(prismX, prismY + pSize);
+  ctx.lineTo(prismX + pSize, prismY + pSize);
+  ctx.lineTo(prismX + pSize/2, prismY);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 4;
+  ctx.shadowColor = '#ffffff';
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(prismX - 90, prismY + pSize * 0.65);
+  ctx.lineTo(prismX + pSize * 0.35, prismY + pSize * 0.65);
+  ctx.stroke();
+
+  const spectrum = ['#ff0055', '#ff9900', '#ffee00', '#00ff66', '#00f0ff', '#cc00ff'];
+  spectrum.forEach((col, idx) => {
+    ctx.strokeStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(prismX + pSize * 0.70, prismY + pSize * 0.55);
+    ctx.lineTo(prismX + pSize + 140, prismY + pSize * 0.15 + idx * 24);
+    ctx.stroke();
+  });
+  ctx.shadowBlur = 0;
+
+  // Signal Flow Diagram
+  const flowX = 490;
+  const flowY = 340;
+  ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(flowX, flowY, 780, 160);
+
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 22px monospace';
+  ctx.fillText('◄ AUDIO DSP PIPELINE & MPU-6050 ENGINE ►', flowX + 160, flowY + 36);
+
+  function drawBlock(x, y, w, h, text, sub, col) {
+    ctx.strokeStyle = col || '#00f0ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, x + w/2, y + 26);
+    ctx.fillStyle = col || '#00f0ff';
+    ctx.font = '13px monospace';
+    ctx.fillText(sub, x + w/2, y + 46);
+  }
+
+  drawBlock(flowX + 20,  flowY + 60, 120, 60, 'IN 1/4"', 'GUITAR PRE', '#00f0ff');
+  drawBlock(flowX + 180, flowY + 60, 130, 60, 'ADC1', 'PA0 • 44.1k', '#ffcc00');
+  drawBlock(flowX + 350, flowY + 60, 220, 60, 'STM32H562', 'DSP 5-FX ENGINE', '#00ff66');
+  drawBlock(flowX + 610, flowY + 60, 130, 60, 'DAC1 OUT', 'PA4 • 1/4"', '#00f0ff');
+
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('➔', flowX + 160, flowY + 98);
+  ctx.fillText('➔', flowX + 330, flowY + 98);
+  ctx.fillText('➔', flowX + 590, flowY + 98);
+
+  ctx.fillStyle = '#ff007f';
+  ctx.font = 'bold 17px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('▲ I2C MODULATION FROM SATELLITE MPU-6050 EXP PEDAL (PB6/PB7) ▲', flowX + 390, flowY + 144);
+
+  // Potentiometers
+  const potCenters = [
+    { x: 420,  y: 640, name: 'GAIN',  sub: 'PREAMP DRIVE' },
+    { x: 670,  y: 640, name: 'TONE',  sub: 'ACTIVE EQ' },
+    { x: 920,  y: 640, name: 'LEVEL', sub: 'MASTER VOL' }
+  ];
+
+  potCenters.forEach(pot => {
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(pot.x, pot.y, 115, Math.PI * 0.75, Math.PI * 2.25);
+    ctx.stroke();
+
+    for (let i = 0; i <= 10; i++) {
+      const angle = Math.PI * 0.75 + (i / 10) * (Math.PI * 1.5);
+      const r1 = 115;
+      const r2 = (i === 0 || i === 5 || i === 10) ? 142 : 130;
+      const x1 = pot.x + Math.cos(angle) * r1;
+      const y1 = pot.y + Math.sin(angle) * r1;
+      const x2 = pot.x + Math.cos(angle) * r2;
+      const y2 = pot.y + Math.sin(angle) * r2;
+
+      ctx.strokeStyle = (i === 0 || i === 5 || i === 10) ? '#00f0ff' : 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = (i === 0 || i === 5 || i === 10) ? 4.5 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      if (i === 0 || i === 5 || i === 10) {
+        const rText = 162;
+        const tx = pot.x + Math.cos(angle) * rText;
+        const ty = pot.y + Math.sin(angle) * rText;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(i.toString(), tx, ty);
+      }
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 36px -apple-system, sans-serif';
+    ctx.fillText(pot.name, pot.x, pot.y - 145);
+
+    ctx.fillStyle = '#00f0ff';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText(pot.sub, pot.x, pot.y + 140);
+  });
+
+  // OLED Frame
+  const oledBox = { x: 1360, y: 380, w: 540, h: 360 };
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(oledBox.x, oledBox.y, oledBox.w, oledBox.h);
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(oledBox.x - 8, oledBox.y - 8, oledBox.w + 16, oledBox.h + 16);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 28px monospace';
+  ctx.fillText('DSP OLED MONITOR 0.96"', oledBox.x + 20, oledBox.y - 24);
+  ctx.fillStyle = '#b4c6de';
+  ctx.font = '20px monospace';
+  ctx.fillText('SSD1306 • I2C (PB6/PB7) • 128x64 GRAPHICS', oledBox.x + 20, oledBox.y + oledBox.h + 35);
+
+  // Footswitches
+  const fsY = 1120;
+  const fsCols = [
+    { x: 880,  name: 'PREV',   sub: 'BANK -' },
+    { x: 1140, name: 'NEXT',   sub: 'BANK +' },
+    { x: 1400, name: 'BYPASS', sub: 'HOLD: TUNER' }
+  ];
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(740, 960, 800, 360);
+
+  fsCols.forEach(fs => {
+    ctx.strokeStyle = '#00f0ff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(fs.x, fsY, 115, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 44px -apple-system, sans-serif';
+    ctx.fillText(fs.name, fs.x, fsY - 145);
+
+    ctx.fillStyle = '#00f0ff';
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText(fs.sub, fs.x, fsY + 155);
+  });
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 28px monospace';
+  ctx.fillText('◄ INPUT [GUITAR]', 70, 1140);
+  ctx.fillText('◄ OUTPUT [AMP]',   70, 1260);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ff007f';
+  ctx.fillText('PUERTO MPU-6050 EXP ►', canvas.width - 70, 1140);
+  ctx.fillStyle = '#00ffcc';
+  ctx.fillText('CANAL TIRA LED PERIMETRAL ►', canvas.width - 70, 1260);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 16;
+  return texture;
+}
+
+// ==============================================================================
+// 2. MAIN ENCLOSURE RIG
+// ==============================================================================
+const mainPedalGroup = new THREE.Group();
+scene.add(mainPedalGroup);
+mainPedalGroup.position.set(-30, 0, 0);
+
+const mainTopGroup = new THREE.Group();
+const mainPcbGroup = new THREE.Group();
+const mainBottomGroup = new THREE.Group();
+mainPedalGroup.add(mainTopGroup);
+mainPedalGroup.add(mainPcbGroup);
+mainPedalGroup.add(mainBottomGroup);
+
+const BOX_W = 160.0;
+const BOX_D = 114.0;
+const H_FRONT = 38.0;
+const H_BACK = 54.0;
+const slantAngle = Math.atan2(H_BACK - H_FRONT, BOX_D); // ~8.0 deg
+
+// Slanted Enclosure Body (Fused, solid, watertight)
+const encProfile = new THREE.Shape();
+encProfile.moveTo(-BOX_D/2, 0);
+encProfile.lineTo(BOX_D/2, 0);
+encProfile.lineTo(BOX_D/2, H_BACK);
+encProfile.lineTo(-BOX_D/2, H_FRONT);
+encProfile.closePath();
+
+const encGeom = new THREE.ExtrudeGeometry(encProfile, {
+  steps: 1,
+  depth: BOX_W,
+  bevelEnabled: true,
+  bevelThickness: 2.2,
+  bevelSize: 2.2,
+  bevelSegments: 4
+});
+encGeom.center();
+const mainEnclosureMesh = new THREE.Mesh(encGeom, matMainChassis);
+mainEnclosureMesh.rotation.y = Math.PI / 2;
+mainEnclosureMesh.position.y = (H_FRONT + H_BACK) / 4 + 4;
+mainEnclosureMesh.castShadow = true;
+mainEnclosureMesh.receiveShadow = true;
+mainTopGroup.add(mainEnclosureMesh);
+
+// Faceplate
+const faceplateTex = createFaceplateTexture();
+const faceplateMat = new THREE.MeshStandardMaterial({
+  map: faceplateTex,
+  metalness: 0.65,
+  roughness: 0.28,
+  transparent: true
+});
+
+const faceplatePlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(BOX_W - 4, Math.sqrt(BOX_D*BOX_D + (H_BACK - H_FRONT)*(H_BACK - H_FRONT)) - 4),
+  faceplateMat
+);
+faceplatePlane.rotation.x = -Math.PI / 2 + slantAngle;
+faceplatePlane.position.set(0, (H_FRONT + H_BACK)/2 + 4.15, 0);
+mainTopGroup.add(faceplatePlane);
+
+// 1. THREE POTENTIOMETERS ON TOP-LEFT (RV1 Gain, RV2 Tone, RV3 Level)
+function createRealisticKnob(name) {
+  const knobG = new THREE.Group();
+  
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 8.5, 3.5, 32), matMainChassis);
+  skirt.position.y = 1.75;
+  
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(7.0, 7.0, 11, 32), matChrome);
+  body.position.y = 8.5;
+  
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 6.6, 2.0, 32), matMainChassis);
+  cap.position.y = 14.5;
+  
+  const pointer = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 4.5), matOledGlow);
+  pointer.position.set(0, 15.0, 3.0);
+  
+  knobG.add(skirt);
+  knobG.add(body);
+  knobG.add(cap);
+  knobG.add(pointer);
+  
+  return knobG;
+}
+
+const knobY = 48.0;
+const knobZ = -24.0;
+
+const rv1 = createRealisticKnob('GAIN');
+rv1.position.set(-32, knobY, knobZ);
+rv1.rotation.x = slantAngle;
+rv1.rotation.y = -0.5;
+mainTopGroup.add(rv1);
+
+const rv2 = createRealisticKnob('TONE');
+rv2.position.set(-19, knobY, knobZ);
+rv2.rotation.x = slantAngle;
+rv2.rotation.y = 0.2;
+mainTopGroup.add(rv2);
+
+const rv3 = createRealisticKnob('LEVEL');
+rv3.position.set(-6, knobY, knobZ);
+rv3.rotation.x = slantAngle;
+rv3.rotation.y = 0.8;
+mainTopGroup.add(rv3);
+
+// 2. 0.96" OLED DISPLAY (SSD1306) ON TOP-RIGHT
+const oledGroup = new THREE.Group();
+const oledBezel = new THREE.Mesh(new THREE.BoxGeometry(29, 2.5, 18), matChrome);
+const oledGlass = new THREE.Mesh(new THREE.BoxGeometry(26, 2.8, 15), matOledScreen);
+oledGroup.add(oledBezel);
+oledGroup.add(oledGlass);
+
+const oledCanvas = document.createElement('canvas');
+oledCanvas.width = 256; oledCanvas.height = 128;
+const oledCtx = oledCanvas.getContext('2d');
+
+let currentAngle = 0.0;
+let effectMode = 0;
+const effectList = [
+  { name: 'PRISMA CLEAN', color: '#00f0ff', sub: 'Comp: 60%  Air: ON' },
+  { name: 'OVERDRIVE',    color: '#22ff66', sub: 'Gain: 7.2  Mid: +3dB' },
+  { name: 'DISTORTION',   color: '#ff2244', sub: 'Tight: 80  Harm: X2' },
+  { name: 'ANALOG CHORUS',color: '#ffcc00', sub: 'Rate: 1.4Hz Dep: 75%' },
+  { name: 'SHIMMER DELAY',color: '#cc22ff', sub: 'Time: 380ms Fbk: 45%' },
+  { name: 'MPU6050 WAH',  color: '#ff007f', sub: 'Auto-Q: 8.5 Tilt Mod' }
+];
+
+function updateOledDisplay() {
+  const eff = effectList[effectMode];
+  oledCtx.fillStyle = '#020508';
+  oledCtx.fillRect(0, 0, 256, 128);
+  
+  oledCtx.fillStyle = eff.color;
+  oledCtx.font = 'bold 18px monospace';
+  oledCtx.fillText('PRISMA / MULTI-FX', 14, 26);
+  oledCtx.font = '13px monospace';
+  oledCtx.fillStyle = '#8899aa';
+  oledCtx.fillText('V001 • 250MHz', 140, 26);
+  
+  oledCtx.strokeStyle = '#223344';
+  oledCtx.strokeRect(10, 34, 236, 1);
+  
+  oledCtx.fillStyle = '#ffffff';
+  oledCtx.font = 'bold 20px monospace';
+  oledCtx.fillText('* ' + eff.name + ' *', 14, 60);
+  
+  oledCtx.fillStyle = eff.color;
+  oledCtx.font = '13px monospace';
+  oledCtx.fillText(eff.sub, 14, 80);
+  
+  oledCtx.fillStyle = '#ff007f';
+  oledCtx.fillText('EXP MPU: ' + (currentAngle >= 0 ? '+' : '') + currentAngle.toFixed(1) + '°', 14, 104);
+  
+  const normAngle = (currentAngle + 14) / 28;
+  oledCtx.fillStyle = '#1a2233';
+  oledCtx.fillRect(14, 110, 228, 10);
+  oledCtx.fillStyle = '#ff007f';
+  oledCtx.fillRect(14, 110, Math.max(4, 228 * normAngle), 10);
+  oledCtx.strokeStyle = '#ffffff';
+  oledCtx.strokeRect(14, 110, 228, 10);
+}
+updateOledDisplay();
+
+const oledTex = new THREE.CanvasTexture(oledCanvas);
+const oledScreenMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(24, 13),
+  new THREE.MeshBasicMaterial({ map: oledTex, transparent: true })
+);
+oledScreenMesh.rotation.x = -Math.PI / 2;
+oledScreenMesh.position.y = 1.5;
+oledGroup.add(oledScreenMesh);
+
+oledGroup.position.set(43, 46.5, -14);
+oledGroup.rotation.x = slantAngle;
+mainTopGroup.add(oledGroup);
+
+// 3. THREE FOOTSWITCHES WITH STATUS LED RINGS
+function createHeavyDutyFootswitch(label) {
+  const fsG = new THREE.Group();
+  
+  const nut = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 2.5, 6), matChrome);
+  nut.position.y = 1.25;
+  
+  const washer = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 10.5, 0.8, 24), matChrome);
+  washer.position.y = 0.4;
+  
+  const ledRing = new THREE.Mesh(
+    new THREE.CylinderGeometry(12.5, 12.5, 0.6, 24),
+    new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.95 })
+  );
+  ledRing.position.y = 0.2;
+  fsG.add(ledRing);
+  
+  const plunger = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 5.8, 10, 24), matChrome);
+  plunger.position.y = 6.0;
+  
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(5.8, 20, 20, 0, Math.PI*2, 0, Math.PI/2), matChrome);
+  cap.position.y = 11.0;
+  
+  fsG.add(nut);
+  fsG.add(washer);
+  fsG.add(plunger);
+  fsG.add(cap);
+  
+  return { group: fsG, led: ledRing };
+}
+
+const fsY = 38.5;
+const fsZ = 28.0;
+
+const fsPrevObj = createHeavyDutyFootswitch('PREV');
+fsPrevObj.group.position.set(-6, fsY, fsZ);
+fsPrevObj.group.rotation.x = slantAngle;
+mainTopGroup.add(fsPrevObj.group);
+
+const fsNextObj = createHeavyDutyFootswitch('NEXT');
+fsNextObj.group.position.set(9, fsY, fsZ);
+fsNextObj.group.rotation.x = slantAngle;
+mainTopGroup.add(fsNextObj.group);
+
+const fsBypassObj = createHeavyDutyFootswitch('BYPASS');
+fsBypassObj.group.position.set(24, fsY, fsZ);
+fsBypassObj.group.rotation.x = slantAngle;
+mainTopGroup.add(fsBypassObj.group);
+
+// 4. SIDE AUDIO JACKS ON LEFT WALL (J_IN and J_OUT)
+function createAudioJack() {
+  const jackG = new THREE.Group();
+  const hexNut = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 2.5, 6), matChrome);
+  hexNut.rotation.z = Math.PI / 2;
+  const bushing = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 3.5, 24), matChrome);
+  bushing.rotation.z = Math.PI / 2;
+  bushing.position.x = -1.5;
+  const innerHole = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 4.0, 24), matMainChassis);
+  innerHole.rotation.z = Math.PI / 2;
+  jackG.add(hexNut);
+  jackG.add(bushing);
+  jackG.add(innerHole);
+  return jackG;
+}
+
+const jackIn = createAudioJack();
+jackIn.position.set(-BOX_W/2 - 1.5, 19.0, -28.0);
+mainTopGroup.add(jackIn);
+
+const jackOut = createAudioJack();
+jackOut.position.set(-BOX_W/2 - 1.5, 19.0, 22.0);
+mainTopGroup.add(jackOut);
+
+// 5. RIGHT WALL MPU-6050 EXIT PORT (Flush mounted)
+const mpuExitPort = new THREE.Group();
+const mpuPortNut = new THREE.Mesh(new THREE.CylinderGeometry(7.0, 7.0, 2.5, 6), matChrome);
+mpuPortNut.rotation.z = Math.PI / 2;
+const mpuPortCore = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 3.0, 16), matMainChassis);
+mpuPortCore.rotation.z = Math.PI / 2;
+mpuExitPort.add(mpuPortNut); mpuExitPort.add(mpuPortCore);
+mpuExitPort.position.set(BOX_W/2 + 1.2, 19.0, 24.0);
+mainTopGroup.add(mpuExitPort);
+
+// 6. REAR CONNECTORS
+const dcJack = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 5.8, 3.0, 24), matMainChassis);
+dcJack.rotation.x = Math.PI / 2;
+dcJack.position.set(63.0, 22.0, BOX_D/2 + 1.5);
+mainTopGroup.add(dcJack);
+
+const usbPort = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.5, 3.0), matChrome);
+usbPort.position.set(-12.0, 19.0, BOX_D/2 + 1.5);
+mainTopGroup.add(usbPort);
+
+// 7. INTERNAL PCB (DVN PRISMA V001)
+const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(140.0, 1.6, 90.0), matPCB);
+pcbMesh.position.set(0, 11.8, 0); // Rests directly on top of the 9mm standoffs!
+mainPcbGroup.add(pcbMesh);
+
+const stmCore = new THREE.Mesh(new THREE.BoxGeometry(24.0, 3.5, 54.0), new THREE.MeshStandardMaterial({ color: 0x111116, roughness: 0.5 }));
+stmCore.position.set(0, 14.3, 3.0);
+mainPcbGroup.add(stmCore);
+
+// 8. SOLID BOTTOM LID WITH INTEGRATED STANDOFF PILLARS
+// Notice: The 4 standoffs grow directly out of the bottom lid, exactly as in the STL!
+const bottomLid = new THREE.Mesh(
+  new THREE.BoxGeometry(BOX_W, 2.8, BOX_D),
+  new THREE.MeshStandardMaterial({ color: 0x282f3d, metalness: 0.7, roughness: 0.4 })
+);
+bottomLid.position.set(0, 0, 0);
+mainBottomGroup.add(bottomLid);
+
+// 4 M3 Standoff pillars solidly fused to bottom lid
+const standoffGeom = new THREE.CylinderGeometry(3.8, 3.8, 9.0, 20);
+[[-66, -42], [66, -42], [-66, 42], [66, 42]].forEach(([px, pz]) => {
+  const so = new THREE.Mesh(standoffGeom, matGold);
+  so.position.set(px, 5.9, pz); // Starts at Z=1.4 and extends 9mm up!
+  mainBottomGroup.add(so);
+});
+
+// Integrated Perimeter LED Channel (Flush around bottom rim, no loose boxes!)
+// Cavidad perimetral LED 360 (11.5mm alto x 3.5mm fondo - compatible tira estandar WS2812B 10mm)
+const haloChannel = new THREE.Mesh(
+  new THREE.BoxGeometry(BOX_W + 0.8, 10.5, BOX_D + 0.8),
+  matLedHalo
+);
+haloChannel.position.set(0, 2.8 + 5.25, 0);
+mainBottomGroup.add(haloChannel);
+
+// 4 Rubber feet
+const rubberFootGeom = new THREE.CylinderGeometry(6.0, 6.0, 2.5, 24);
+[[-70, -48], [70, -48], [-70, 48], [70, 48]].forEach(([rx, rz]) => {
+  const rf = new THREE.Mesh(rubberFootGeom, matRubber);
+  rf.position.set(rx, -1.8, rz);
+  mainBottomGroup.add(rf);
+});
+
+
+// ==============================================================================
+// 3. SATELLITE EXPRESSION PEDAL
+// ==============================================================================
+const expPedalGroup = new THREE.Group();
+scene.add(expPedalGroup);
+expPedalGroup.position.set(85.0, 0, 0);
+
+const expBaseGroup = new THREE.Group();
+const expTreadlePivotGroup = new THREE.Group();
+expPedalGroup.add(expBaseGroup);
+expPedalGroup.add(expTreadlePivotGroup);
+
+const EXP_L = 160.0;
+const EXP_W = 76.0;
+const EXP_H_FRONT = 24.0;
+const EXP_H_BACK = 34.0;
+const EXP_PIVOT_Z = 28.0;
+const EXP_PIVOT_Y_OFFSET = -45.0;
+
+const expBaseProfile = new THREE.Shape();
+expBaseProfile.moveTo(-EXP_L/2, 0);
+expBaseProfile.lineTo(EXP_L/2, 0);
+expBaseProfile.lineTo(EXP_L/2, EXP_H_BACK);
+expBaseProfile.lineTo(-EXP_L/2, EXP_H_FRONT);
+expBaseProfile.closePath();
+
+const expBaseGeom = new THREE.ExtrudeGeometry(expBaseProfile, {
+  steps: 1,
+  depth: EXP_W,
+  bevelEnabled: true,
+  bevelThickness: 2.0,
+  bevelSize: 2.0,
+  bevelSegments: 4
+});
+expBaseGeom.center();
+const expBaseMesh = new THREE.Mesh(expBaseGeom, matExpChassis);
+expBaseMesh.rotation.y = Math.PI / 2;
+expBaseMesh.position.y = (EXP_H_FRONT + EXP_H_BACK) / 4 + 2;
+expBaseMesh.castShadow = true;
+expBaseMesh.receiveShadow = true;
+expBaseGroup.add(expBaseMesh);
+
+const expInputPort = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.0, 3.0, 16), matChrome);
+expInputPort.rotation.z = Math.PI / 2;
+expInputPort.position.set(-EXP_W/2 - 1.5, 14.0, 15.0);
+expBaseGroup.add(expInputPort);
+
+[[-26, -65], [26, -65], [-26, 65], [26, 65]].forEach(([rx, rz]) => {
+  const rf = new THREE.Mesh(rubberFootGeom, matRubber);
+  rf.position.set(rx, -1.8, rz);
+  expBaseGroup.add(rf);
+});
+
+const pivotBolt = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, EXP_W + 6, 24), matChrome);
+pivotBolt.rotation.z = Math.PI / 2;
+pivotBolt.position.set(0, EXP_PIVOT_Z, EXP_PIVOT_Y_OFFSET);
+expBaseGroup.add(pivotBolt);
+
+// Rocker Treadle
+expTreadlePivotGroup.position.set(0, EXP_PIVOT_Z, EXP_PIVOT_Y_OFFSET);
+
+const treadleBodyGroup = new THREE.Group();
+expTreadlePivotGroup.add(treadleBodyGroup);
+treadleBodyGroup.position.set(0, 6.0, -EXP_PIVOT_Y_OFFSET);
+
+const treadleGeom = new THREE.BoxGeometry(EXP_W + 2, 10.0, EXP_L + 6);
+const treadleMesh = new THREE.Mesh(treadleGeom, matExpChassis);
+treadleMesh.castShadow = true;
+treadleBodyGroup.add(treadleMesh);
+
+for (let rz = -55; rz <= 55; rz += 14) {
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(EXP_W - 8, 2.0, 4.5), matRubber);
+  rib.position.set(0, 5.8, rz);
+  treadleBodyGroup.add(rib);
+}
+
+const centerStripe = new THREE.Mesh(new THREE.BoxGeometry(6.0, 2.0, EXP_L - 20), matRubber);
+centerStripe.position.set(0, 5.8, 0);
+treadleBodyGroup.add(centerStripe);
+
+// Brand badge on treadle heel: "PRISMA EXP"
+function createExpBadge() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#262c3b'; ctx.fillRect(0, 0, 512, 160);
+  ctx.strokeStyle = '#ff007f'; ctx.lineWidth = 6; ctx.strokeRect(6, 6, 500, 148);
+  ctx.fillStyle = '#ff007f'; ctx.font = 'bold 58px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('PRISMA EXP', 256, 75);
+  ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 30px monospace';
+  ctx.fillText('MPU-6050 MOTION SENSOR', 256, 125);
+  const tex = new THREE.CanvasTexture(c);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(36, 12), new THREE.MeshBasicMaterial({ map: tex }));
+  m.position.set(0, 6.05, -60);
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+treadleBodyGroup.add(createExpBadge());
+
+// Underside MPU-6050 Sensor Board Mockup (Sits firmly inside the pocket!)
+const mpuBoardGroup = new THREE.Group();
+const mpuPCB = new THREE.Mesh(new THREE.BoxGeometry(16.0, 1.8, 21.0), matMPU);
+const mpuChip = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.2, 4.5), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.9 }));
+mpuChip.position.y = 1.2;
+const mpuPins = new THREE.Mesh(new THREE.BoxGeometry(14.0, 1.5, 2.5), matGold);
+mpuPins.position.set(0, 1.0, -9.0);
+mpuBoardGroup.add(mpuPCB);
+mpuBoardGroup.add(mpuChip);
+mpuBoardGroup.add(mpuPins);
+
+mpuBoardGroup.position.set(0, -5.2, 10.0);
+treadleBodyGroup.add(mpuBoardGroup);
+
+// --- 4. COILED CONNECTING CABLE (FROM RIGHT WALL MPU PORT TO EXP PEDAL) ---
+function createCoiledCable() {
+  const curvePoints = [];
+  const pStart = new THREE.Vector3(-30 + BOX_W/2 + 1.2, 16, 24);
+  const pEnd   = new THREE.Vector3(85 - EXP_W/2 - 1.5, 14, 15);
+  
+  const numSteps = 50;
+  for (let i = 0; i <= numSteps; i++) {
+    const t = i / numSteps;
+    const x = THREE.MathUtils.lerp(pStart.x, pEnd.x, t);
+    const y = THREE.MathUtils.lerp(pStart.y, pEnd.y, t) + Math.sin(t * Math.PI) * -8.0;
+    const z = THREE.MathUtils.lerp(pStart.z, pEnd.z, t) + Math.sin(t * Math.PI) * 16.0;
+    
+    const coilRadius = 5.0 * Math.sin(t * Math.PI);
+    const coilAngle = t * Math.PI * 14.0;
+    const cx = x + Math.cos(coilAngle) * coilRadius * 0.4;
+    const cy = y + Math.sin(coilAngle) * coilRadius;
+    const cz = z + Math.cos(coilAngle) * coilRadius;
+    curvePoints.push(new THREE.Vector3(cx, Math.max(1.0, cy), cz));
+  }
+  
+  const curve = new THREE.CatmullRomCurve3(curvePoints);
+  const tubeGeom = new THREE.TubeGeometry(curve, 70, 2.2, 8, false);
+  const cableMesh = new THREE.Mesh(tubeGeom, matCable);
+  cableMesh.castShadow = true;
+  return cableMesh;
+}
+const cableMesh = createCoiledCable();
+scene.add(cableMesh);
+
+
+// ==============================================================================
+// 5. CAMERA PRESET VIEWS & INTERACTIONS
+// ==============================================================================
+function setView(viewType) {
+  if (viewType === 'top') {
+    camera.position.set(25, 290, 10);
+    controls.target.set(25, 20, 0);
+  } else if (viewType === 'front') {
+    camera.position.set(25, 60, 280);
+    controls.target.set(25, 30, 0);
+  } else if (viewType === 'side') {
+    camera.position.set(130, 90, 80);
+    controls.target.set(50, 25, 20);
+  } else if (viewType === 'iso') {
+    camera.position.set(25, 230, 240);
+    controls.target.set(25, 20, 0);
+  }
+  controls.update();
+}
+
+function setEffect(idx, btn) {
+  effectMode = idx;
+  document.querySelectorAll('.hud-panel button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const eff = effectList[idx];
+  matLedHalo.color.setStyle(eff.color);
+  
+  fsPrevObj.led.material.color.setStyle(eff.color);
+  fsNextObj.led.material.color.setStyle(eff.color);
+  fsBypassObj.led.material.color.setStyle(eff.color);
+  
+  updateOledDisplay();
+  oledTex.needsUpdate = true;
+}
+
+function onExpSlider(val) {
+  currentAngle = parseFloat(val);
+  document.getElementById('expAngleDisplay').innerText = (currentAngle >= 0 ? '+' : '') + currentAngle.toFixed(1) + '°';
+  
+  expTreadlePivotGroup.rotation.x = THREE.MathUtils.degToRad(currentAngle);
+  
+  updateOledDisplay();
+  oledTex.needsUpdate = true;
+  
+  if (effectMode === 5) {
+    const norm = (currentAngle + 14) / 28;
+    const hue = 0.85 + norm * 0.25;
+    matLedHalo.color.setHSL(hue % 1.0, 1.0, 0.5);
+  }
+}
+
+let isExploded = false;
+function toggleExplode() {
+  isExploded = !isExploded;
+  document.getElementById('btn-explode').classList.toggle('active', isExploded);
+}
+
+let isTrans = false;
+function toggleTransparency() {
+  isTrans = !isTrans;
+  [matMainChassis, matExpChassis].forEach(mat => {
+    mat.transparent = isTrans;
+    mat.opacity = isTrans ? 0.35 : 1.0;
+    mat.needsUpdate = true;
+  });
+  faceplateMat.opacity = isTrans ? 0.30 : 1.0;
+  faceplateMat.needsUpdate = true;
+  document.getElementById('btn-trans').classList.toggle('active', isTrans);
+}
+
+let autoRotate = false;
+function toggleAutoRotate() {
+  autoRotate = !autoRotate;
+  controls.autoRotate = autoRotate;
+  controls.autoRotateSpeed = 1.2;
+}
+
+let autoWah = false;
+function toggleAutoWah() {
+  autoWah = !autoWah;
+  document.getElementById('btn-autowah').classList.toggle('active', autoWah);
+  if (autoWah) setEffect(5, null);
+}
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+window.addEventListener('pointerdown', (e) => {
+  mouse.x = (e.clientX / container.clientWidth) * 2 - 1;
+  mouse.y = -(e.clientY / container.clientHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  
+  const intersects = raycaster.intersectObjects([
+    fsPrevObj.group, fsNextObj.group, fsBypassObj.group, treadleMesh,
+    rv1, rv2, rv3
+  ], true);
+  
+  if (intersects.length > 0) {
+    const hit = intersects[0].object;
+    if (hit.parent === fsPrevObj.group || hit.parent.parent === fsPrevObj.group) {
+      effectMode = (effectMode - 1 + effectList.length) % effectList.length;
+      setEffect(effectMode, document.querySelectorAll('.hud-panel .btn-group button')[effectMode]);
+    } else if (hit.parent === fsNextObj.group || hit.parent.parent === fsNextObj.group) {
+      effectMode = (effectMode + 1) % effectList.length;
+      setEffect(effectMode, document.querySelectorAll('.hud-panel .btn-group button')[effectMode]);
+    } else if (hit.parent === fsBypassObj.group || hit.parent.parent === fsBypassObj.group) {
+      setEffect(0, document.querySelectorAll('.hud-panel .btn-group button')[0]);
+    } else if (hit === treadleMesh || hit.parent === treadleBodyGroup) {
+      toggleAutoWah();
+    } else if (hit.parent === rv1 || hit.parent.parent === rv1) {
+      rv1.rotation.y += 0.4;
+    } else if (hit.parent === rv2 || hit.parent.parent === rv2) {
+      rv2.rotation.y += 0.4;
+    } else if (hit.parent === rv3 || hit.parent.parent === rv3) {
+      rv3.rotation.y += 0.4;
+    }
+  }
+});
+
+// Render Loop
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const time = clock.getElapsedTime();
+
+  if (autoWah) {
+    const oscAngle = Math.sin(time * 3.5) * 12.0;
+    document.getElementById('expSlider').value = oscAngle;
+    onExpSlider(oscAngle);
+  }
+
+  // Smooth Explode Animation (Clean separation of the 3 main parts: Top Shell, PCB, Base Lid)
+  const targetMainTopY = isExploded ? 65 : 0;
+  const targetMainPcbY = isExploded ? 30 : 0;
+  const targetMainBotY = isExploded ? -20 : 0;
+  const targetExpTreadleY = isExploded ? 40 : 0;
+
+  mainTopGroup.position.y += (targetMainTopY - mainTopGroup.position.y) * 0.1;
+  mainPcbGroup.position.y += (targetMainPcbY - mainPcbGroup.position.y) * 0.1;
+  mainBottomGroup.position.y += (targetMainBotY - mainBottomGroup.position.y) * 0.1;
+  treadleBodyGroup.position.y += ((6.0 + targetExpTreadleY) - treadleBodyGroup.position.y) * 0.1;
+
+  const pulse = 0.75 + 0.25 * Math.sin(time * 4.0);
+  matLedHalo.opacity = isExploded ? 0.95 : pulse;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+</script>
+
+</body>
+</html>

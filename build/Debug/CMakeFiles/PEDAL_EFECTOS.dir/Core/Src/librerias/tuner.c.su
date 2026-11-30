@@ -1,0 +1,5 @@
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/Core/Src/librerias/tuner.c:38:6:Tuner_Init	16	static
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/Core/Src/librerias/tuner.c:48:6:Tuner_Toggle	0	static
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/Core/Src/librerias/tuner.c:58:6:Tuner_SetState	0	static
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/Core/Src/librerias/tuner.c:69:6:Tuner_FeedSample	0	static
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/Core/Src/librerias/tuner.c:83:6:Tuner_Update	16	static

@@ -1,0 +1,6 @@
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/PEDAL_EFECTOS.dir
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/edit_cache.dir
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/CMakeFiles/rebuild_cache.dir
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/cmake/stm32cubemx/CMakeFiles/edit_cache.dir
+C:/Users/DUVAN/Desktop/stm stuff/PEDAL_EFECTOS/build/cmake/stm32cubemx/CMakeFiles/rebuild_cache.dir
